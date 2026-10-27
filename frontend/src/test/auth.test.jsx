@@ -198,7 +198,7 @@ describe("Usuários (admin)", () => {
     api({ ...base(), "PATCH /api/usuarios/2": { id: 2 } });
     const u = userEvent.setup();
     tela(<Usuarios />);
-    const cartao = (await screen.findByText("Ana")).closest(".card");
+    const cartao = (await screen.findByText("Ana")).closest(".secao");
     await u.selectOptions(within(cartao).getByRole("combobox", { name: "Papel de Ana" }), "leitor");
     await waitFor(() => expect(ultima("PATCH", "/api/usuarios/2").corpo).toEqual({ papel: "leitor" }));
     await u.click(within(cartao).getByRole("button", { name: "Desativar Ana" }));

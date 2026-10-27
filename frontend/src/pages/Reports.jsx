@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import Icone from "../ui/Icone.jsx";
+import { CabecalhoPagina } from "../ui/Pagina.jsx";
 
 export default function Reports() {
   const [dados, setDados] = useState([]);
@@ -133,8 +135,17 @@ export default function Reports() {
         setFilterOpen(null);
       }
     };
-    if (filterOpen) document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    const onKey = (e) => {
+      if (e.key === "Escape") setFilterOpen(null);
+    };
+    if (filterOpen) {
+      document.addEventListener("mousedown", onClick);
+      document.addEventListener("keydown", onKey);
+    }
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [filterOpen]);
 
   const simplifyModelo = (s) => {
@@ -228,7 +239,7 @@ export default function Reports() {
 
     const esc = (v) => `"${String(v).replaceAll('"', '""')}"`;
     const csv = [head.join(";"), ...rows.map((r) => head.map((h) => esc(r[h] ?? "")).join(";"))].join("\r\n");
-    const blob = new Blob(["\ufeff" + csv], {
+    const blob = new Blob(["﻿" + csv], {
       type: "text/csv;charset=utf-8;",
     });
     const url = URL.createObjectURL(blob);
@@ -271,12 +282,13 @@ export default function Reports() {
 
   const renderFilterMenu = (tipo, valores, selecionados, setSelecionados, labelFn) => {
     if (filterOpen !== tipo) return null;
+    const nome = tipo.replace("_", " ").toLowerCase();
     return (
-      <div ref={filterRef} className="filter-menu card ghost stack">
+      <div ref={filterRef} className="filter-menu stack" role="dialog" aria-label={`Filtrar ${nome}`}>
         <div className="section-heading">
-          <strong>Filtrar {tipo.replace("_", " ")}</strong>
-          <button className="icon-btn" onClick={() => setFilterOpen(null)}>
-            ×
+          <strong>Filtrar {nome}</strong>
+          <button className="icon-btn" onClick={() => setFilterOpen(null)} aria-label="Fechar filtro">
+            <Icone nome="fechar" tamanho={16} />
           </button>
         </div>
         <div className="toolbar">
@@ -309,229 +321,168 @@ export default function Reports() {
     );
   };
 
+  // cabeçalho de coluna com botão de filtro
+  const colunaFiltravel = (tipo, rotulo, valores, selecionados, setSelecionados, labelFn) => (
+    <th className="th-filter">
+      <div className="row">
+        <span>{rotulo}</span>
+        <button
+          className="icon-btn"
+          aria-label={`Filtrar ${rotulo.toLowerCase()}${selecionados.length ? ` (${selecionados.length} selecionado(s))` : ""}`}
+          aria-expanded={filterOpen === tipo}
+          style={selecionados.length ? { color: "var(--ouro)" } : undefined}
+          onClick={(e) => {
+            e.stopPropagation();
+            setFilterOpen(filterOpen === tipo ? null : tipo);
+          }}
+        >
+          <Icone nome="filtro" tamanho={14} />
+        </button>
+      </div>
+      {renderFilterMenu(tipo, valores, selecionados, setSelecionados, labelFn)}
+    </th>
+  );
+
+  const nColunas = (cols.DATA ? 1 : 0) + (cols.MODELO ? 1 : 0) + (cols.LOJA ? 2 : 0) + (cols.PIX ? 1 : 0) + (cols.CREDITO ? 1 : 0);
+
   return (
     <div className="page">
-      <div className="card wide">
-        <div className="card-header">
-          <div className="card-title">
-            <span className="eyebrow">Dados consolidados</span>
-            <h2>Relatórios</h2>
-          </div>
-          <div className="toolbar">
-            <button className="btn" onClick={carregar}>
-              Atualizar
-            </button>
-            <button className="btn" onClick={exportarCSV}>
-              Exportar CSV
-            </button>
-            <button className="btn primary" onClick={exportarExcel}>
-              Exportar Excel
-            </button>
-          </div>
-        </div>
-        {statusMsg && <p className="status">{statusMsg}</p>}
+      <CabecalhoPagina titulo="Relatórios" apoio={`${filtrados.length} de ${dados.length} coletas`}>
+        <button className="btn" onClick={carregar}>
+          <Icone nome="atualizar" tamanho={15} /> Atualizar
+        </button>
+        <button className="btn" onClick={exportarCSV}>
+          Exportar CSV
+        </button>
+        <button className="btn primary" onClick={exportarExcel}>
+          Exportar Excel
+        </button>
+      </CabecalhoPagina>
+      {statusMsg && <p className="status" role="status">{statusMsg}</p>}
 
-        <div className="card ghost stack" style={{ marginBottom: 12 }}>
-          <div className="toolbar">
-            <span className="muted" style={{ fontSize: 13 }}>
-              Período
-            </span>
-            <input type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
+      <section className="stack" aria-label="Filtros">
+        <div className="toolbar">
+          <label className="row">
+            <span className="muted">Período</span>
+            <input type="date" aria-label="Período: de" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
+          </label>
+          <label className="row">
             <span className="muted">até</span>
-            <input type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
-            {(de || ate) && (
-              <button
-                className="btn ghost"
-                onClick={() => {
-                  setDe("");
-                  setAte("");
-                }}
-              >
-                Limpar período
-              </button>
-            )}
-          </div>
-          <p className="note">Ative/desative as colunas que deseja ver/exportar.</p>
-          <div className="toolbar">
-            {Object.keys(cols).map((k) => (
-              <label key={k} className="chip">
-                <input
-                  type="checkbox"
-                  checked={cols[k]}
-                  onChange={(e) =>
-                    setCols({
-                      ...cols,
-                      [k]: e.target.checked,
-                    })
-                  }
-                />
-                <span>{k}</span>
-              </label>
-            ))}
-          </div>
+            <input type="date" aria-label="Período: até" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
+          </label>
+          {(de || ate) && (
+            <button
+              className="btn ghost"
+              onClick={() => {
+                setDe("");
+                setAte("");
+              }}
+            >
+              Limpar período
+            </button>
+          )}
         </div>
+        <div className="toolbar" role="group" aria-label="Colunas visíveis">
+          <span className="muted">Colunas</span>
+          {Object.keys(cols).map((k) => (
+            <label key={k} className="chip">
+              <input
+                type="checkbox"
+                checked={cols[k]}
+                onChange={(e) =>
+                  setCols({
+                    ...cols,
+                    [k]: e.target.checked,
+                  })
+                }
+              />
+              <span>{k === "CREDITO" ? "Cartão" : k.charAt(0) + k.slice(1).toLowerCase()}</span>
+            </label>
+          ))}
+        </div>
+      </section>
 
-        <div className="table-container">
-          <table className="table">
-            <thead>
-              <tr>
-                {cols.DATA && (
-                  <th className="th-filter">
-                    <div className="row">
-                      <span>DATA</span>
-                      <button
-                        className="icon-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setFilterOpen(filterOpen === "DATA" ? null : "DATA");
-                        }}
-                      >
-                        ▼
-                      </button>
-                    </div>
-                    {renderFilterMenu("DATA", datas, datasSelecionadas, setDatasSelecionadas, (d) => formatDateBR(d))}
-                  </th>
-                )}
+      <div className="table-container" role="region" aria-label="Tabela de coletas" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              {cols.DATA && colunaFiltravel("DATA", "Data", datas, datasSelecionadas, setDatasSelecionadas, (d) => formatDateBR(d))}
+              {cols.MODELO && colunaFiltravel("MODELO", "Modelo", modelos, modelosSelecionados, setModelosSelecionados, (m) => simplifyModelo(m))}
+              {cols.LOJA && colunaFiltravel("LOJA", "Loja", lojas, lojasSelecionadas, setLojasSelecionadas)}
+              {cols.LOJA && colunaFiltravel("ENTREGUE_POR", "Entregue por", entregues, entreguesSelecionados, setEntreguesSelecionados)}
+              {cols.PIX && <th className="num">PIX</th>}
+              {cols.CREDITO && <th className="num">Cartão de crédito</th>}
+            </tr>
+          </thead>
 
-                {cols.MODELO && (
-                  <th className="th-filter">
-                    <div className="row">
-                      <span>MODELO</span>
-                      <button
-                        className="icon-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setFilterOpen(filterOpen === "MODELO" ? null : "MODELO");
-                        }}
-                      >
-                        ▼
-                      </button>
-                    </div>
-                    {renderFilterMenu(
-                      "MODELO",
-                      modelos,
-                      modelosSelecionados,
-                      setModelosSelecionados,
-                      (m) => simplifyModelo(m)
-                    )}
-                  </th>
-                )}
-
-                {cols.LOJA && (
-                  <>
-                    <th className="th-filter">
-                      <div className="row">
-                        <span>LOJA</span>
-                        <button
-                          className="icon-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setFilterOpen(filterOpen === "LOJA" ? null : "LOJA");
-                          }}
-                        >
-                          ▼
-                        </button>
-                      </div>
-                      {renderFilterMenu("LOJA", lojas, lojasSelecionadas, setLojasSelecionadas)}
-                    </th>
-
-                    <th className="th-filter">
-                      <div className="row">
-                        <span>ENTREGUE POR</span>
-                        <button
-                          className="icon-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setFilterOpen(filterOpen === "ENTREGUE_POR" ? null : "ENTREGUE_POR");
-                          }}
-                        >
-                          ▼
-                        </button>
-                      </div>
-                      {renderFilterMenu(
-                        "ENTREGUE_POR",
-                        entregues,
-                        entreguesSelecionados,
-                        setEntreguesSelecionados
+          <tbody>
+            {filtrados.map((item, i) => {
+              const erro = isErroBusca(item);
+              const editando = editingIndex === i;
+              const nomeMostrar = erro ? item.NOME || item.MODELO : item.MODELO || item.NOME;
+              const creditoValor = normMoney(item.CARTAO_DE_CREDITO || item.CREDITO || item.PARCELADO);
+              return (
+                <tr key={i}>
+                  {cols.DATA && <td className="num" style={{ textAlign: "left" }}>{formatDateBR(item.DATA)}</td>}
+                  {cols.MODELO && <td>{nomeMostrar}</td>}
+                  {cols.LOJA && (
+                    <>
+                      <td>{siteFrom(item)}</td>
+                      <td className="mudo">{item.ENTREGUE_POR || ""}</td>
+                    </>
+                  )}
+                  {cols.PIX && (
+                    <td className="price">
+                      {erro ? (
+                        <span className="selo erro">{item.STATUS && item.STATUS !== "OK" ? item.STATUS.replaceAll("_", " ") : "Erro"}</span>
+                      ) : (
+                        normMoney(item.PIX)
                       )}
-                    </th>
-                  </>
-                )}
-
-                {cols.PIX && <th>PIX</th>}
-                {cols.CREDITO && <th>CARTÃO DE CRÉDITO</th>}
-              </tr>
-            </thead>
-
-            <tbody>
-              {filtrados.map((item, i) => {
-                const erro = isErroBusca(item);
-                const editando = editingIndex === i;
-                const nomeMostrar = erro ? item.NOME || item.MODELO : item.MODELO || item.NOME;
-                const creditoValor = normMoney(item.CARTAO_DE_CREDITO || item.CREDITO || item.PARCELADO);
-                return (
-                  <tr key={i}>
-                    {cols.DATA && <td>{formatDateBR(item.DATA)}</td>}
-                    {cols.MODELO && <td>{nomeMostrar}</td>}
-                    {cols.LOJA && (
-                      <>
-                        <td>{siteFrom(item)}</td>
-                        <td>{item.ENTREGUE_POR || ""}</td>
-                      </>
-                    )}
-                    {cols.PIX && <td className="price">{erro ? (item.STATUS && item.STATUS !== "OK" ? item.STATUS.replaceAll("_", " ") : "Erro") : normMoney(item.PIX)}</td>}
-                    {cols.CREDITO && (
-                      <td className="price">
-                        {editando ? (
-                          <div className="stack" style={{ gap: 6 }}>
-                            <input
-                              value={draftLink}
-                              onChange={(e) => setDraftLink(e.target.value)}
-                              placeholder="Cole o novo link do produto"
-                            />
-                            <div className="row" style={{ gap: 6 }}>
-                              <button className="btn primary" onClick={() => salvarLink(item)} disabled={salvandoLink}>
-                                Salvar
-                              </button>
-                              <button className="btn ghost" onClick={cancelarEdicao} disabled={salvandoLink}>
-                                Cancelar
-                              </button>
-                            </div>
-                          </div>
-                        ) : erro ? (
-                          <div className="row" style={{ justifyContent: "space-between", gap: 8, alignItems: "center" }}>
-                            <span>Erro</span>
-                            <button className="btn secondary" onClick={() => abrirEdicao(i, item)}>
-                              Editar link
+                    </td>
+                  )}
+                  {cols.CREDITO && (
+                    <td className="price">
+                      {editando ? (
+                        <div className="stack" style={{ gap: 6, minWidth: "16rem", textAlign: "left" }}>
+                          <input
+                            value={draftLink}
+                            aria-label="Novo link do produto"
+                            onChange={(e) => setDraftLink(e.target.value)}
+                            placeholder="Cole o novo link do produto"
+                          />
+                          <div className="row" style={{ gap: 6 }}>
+                            <button className="btn primary" onClick={() => salvarLink(item)} disabled={salvandoLink}>
+                              Salvar
+                            </button>
+                            <button className="btn ghost" onClick={cancelarEdicao} disabled={salvandoLink}>
+                              Cancelar
                             </button>
                           </div>
-                        ) : (
-                          creditoValor
-                        )}
-                      </td>
-                    )}
-                  </tr>
-                );
-              })}
-              {filtrados.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={
-                      (cols.DATA ? 1 : 0) +
-                      (cols.MODELO ? 1 : 0) +
-                      (cols.LOJA ? 2 : 0) +
-                      (cols.PIX ? 1 : 0) +
-                      (cols.CREDITO ? 1 : 0)
-                    }
-                    className="muted"
-                  >
-                    Nenhum registro encontrado com os filtros atuais.
-                  </td>
+                        </div>
+                      ) : erro ? (
+                        <div className="row" style={{ justifyContent: "flex-end", gap: 8 }}>
+                          <span className="mudo">Erro</span>
+                          <button className="btn" onClick={() => abrirEdicao(i, item)}>
+                            Editar link
+                          </button>
+                        </div>
+                      ) : (
+                        creditoValor
+                      )}
+                    </td>
+                  )}
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              );
+            })}
+            {filtrados.length === 0 && (
+              <tr>
+                <td colSpan={nColunas} className="muted">
+                  Nenhum registro encontrado com os filtros atuais.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
       </div>
     </div>
   );

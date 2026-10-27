@@ -1,4 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { BotaoTema } from "./tema.jsx";
+import Selo from "./ui/Selo.jsx";
+import { CabecalhoPagina } from "./ui/Pagina.jsx";
 
 // ---------- fetch com CSRF ----------
 // No modo hospedado toda escrita leva o token CSRF da sessão. Os componentes continuam usando fetch("/api/...").
@@ -105,7 +108,7 @@ export function Login() {
   const AUTOCOMPLETE = { email: "username", senha: "current-password", codigo: "one-time-code" };
   const campo = (rotulo, chave, tipo = "text") => (
     <label className="stack">
-      <span className="note">{rotulo}</span>
+      <span>{rotulo}</span>
       <input
         className="input"
         type={tipo}
@@ -119,32 +122,41 @@ export function Login() {
   );
 
   return (
-    <main className="page" style={{ maxWidth: 420, width: "100%", margin: "10vh auto", padding: "0 16px", boxSizing: "border-box" }}>
-      <div className="card wide stack">
-        <h1 className="logo" style={{ fontSize: "1.5rem" }}>SEARCHING</h1>
-        {modoTela === "entrar" && (
-          <form className="stack" onSubmit={entrar} aria-label="Entrar">
-            {campo("E-mail", "email", "email")}
-            {campo("Senha", "senha", "password")}
-            {precisaCodigo && campo("Código do autenticador", "codigo")}
-            <button className="btn primary" type="submit">Entrar</button>
-            <button className="btn ghost" type="button" onClick={() => { setModoTela("recuperar"); setMsg(""); }}>Esqueci a senha</button>
-          </form>
-        )}
-        {modoTela === "recuperar" && (
-          <form className="stack" onSubmit={recuperar} aria-label="Recuperar senha">
-            {campo("E-mail da conta", "email", "email")}
-            <button className="btn primary" type="submit">Enviar link</button>
-            <button className="btn ghost" type="button" onClick={() => { setModoTela("entrar"); setMsg(""); }}>Voltar</button>
-          </form>
-        )}
-        {modoTela === "redefinir" && (
-          <form className="stack" onSubmit={redefinir} aria-label="Nova senha">
-            {campo("Nova senha (mínimo 12 caracteres)", "senha", "password")}
-            <button className="btn primary" type="submit">Salvar nova senha</button>
-          </form>
-        )}
-        {msg && <p className="status" role="alert">{msg}</p>}
+    <main className="login">
+      <div className="login-topo">
+        <a className="lp-marca" href="/" aria-label="Voltar à página inicial do projeto">SEARCHING</a>
+        <BotaoTema comTexto={false} className="btn-tema btn-tema-icone" />
+      </div>
+      <div className="login-corpo">
+        <div className="login-marca">
+          <h1>SEARCHING</h1>
+          <p>Monitor de preços com prova em print.</p>
+        </div>
+        <div className="login-form stack">
+          {modoTela === "entrar" && (
+            <form className="stack" onSubmit={entrar} aria-label="Entrar">
+              {campo("E-mail", "email", "email")}
+              {campo("Senha", "senha", "password")}
+              {precisaCodigo && campo("Código do autenticador", "codigo")}
+              <button className="btn primary grande" type="submit">Entrar</button>
+              <button className="btn ghost" type="button" onClick={() => { setModoTela("recuperar"); setMsg(""); }}>Esqueci a senha</button>
+            </form>
+          )}
+          {modoTela === "recuperar" && (
+            <form className="stack" onSubmit={recuperar} aria-label="Recuperar senha">
+              {campo("E-mail da conta", "email", "email")}
+              <button className="btn primary grande" type="submit">Enviar link</button>
+              <button className="btn ghost" type="button" onClick={() => { setModoTela("entrar"); setMsg(""); }}>Voltar</button>
+            </form>
+          )}
+          {modoTela === "redefinir" && (
+            <form className="stack" onSubmit={redefinir} aria-label="Nova senha">
+              {campo("Nova senha (mínimo 12 caracteres)", "senha", "password")}
+              <button className="btn primary grande" type="submit">Salvar nova senha</button>
+            </form>
+          )}
+          {msg && <p className="status" role="alert">{msg}</p>}
+        </div>
       </div>
     </main>
   );
@@ -172,7 +184,7 @@ export function Conta() {
   const encerrarSessao = async (id) => { await chamar(`/api/minhas-sessoes/${id}`, "DELETE"); carregarSessoes(); };
   const encerrarOutras = async () => { await chamar("/api/minhas-sessoes/encerrar-outras", "POST", {}); carregarSessoes(); };
 
-  if (modo !== "hospedado") return <div className="page"><div className="card wide"><p>No modo local não há contas: tudo roda neste computador.</p></div></div>;
+  if (modo !== "hospedado") return <div className="page"><CabecalhoPagina titulo="Minha conta" /><p className="nota-bloco">No modo local não há contas: tudo roda neste computador.</p></div>;
 
   const trocar = async (e) => {
     e.preventDefault();
@@ -194,26 +206,27 @@ export function Conta() {
 
   return (
     <div className="page">
+      <CabecalhoPagina titulo="Minha conta" apoio={`${usuario.nome || usuario.email} · papel: ${usuario.papel}`} />
       {precisa2fa && (
-        <div className="card wide" role="alert">
+        <div className="nota-bloco" role="alert">
           <p className="status">Administradores precisam ativar a verificação em duas etapas antes de usar o sistema. Faça isso abaixo.</p>
         </div>
       )}
-      <div className="card wide stack">
-        <h3>{usuario.nome || usuario.email} <span className="chip">{usuario.papel}</span></h3>
+      <div className="secao">
+        <h2>Senha</h2>
         <form className="stack" onSubmit={trocar}>
-          <label className="stack"><span className="note">Senha atual</span>
+          <label className="stack"><span>Senha atual</span>
             <input className="input" type="password" autoComplete="current-password" required value={senha.atual} onChange={(e) => setSenha({ ...senha, atual: e.target.value })} /></label>
-          <label className="stack"><span className="note">Nova senha (mínimo 12 caracteres)</span>
+          <label className="stack"><span>Nova senha (mínimo 12 caracteres)</span>
             <input className="input" type="password" autoComplete="new-password" required minLength={12} value={senha.nova} onChange={(e) => setSenha({ ...senha, nova: e.target.value })} /></label>
           <button className="btn primary" type="submit">Trocar senha</button>
         </form>
         {msg && <p className="status" role="status">{msg}</p>}
       </div>
 
-      <div className="card wide stack">
-        <h3>Verificação em duas etapas</h3>
-        {usuario.totp_ativo ? <p className="note">Ativa.</p> : doisFatores ? (
+      <div className="secao">
+        <h2>Verificação em duas etapas</h2>
+        {usuario.totp_ativo ? <p><Selo variante="ok">Ativa</Selo></p> : doisFatores ? (
           <div className="stack">
             <p className="note">Adicione ao aplicativo autenticador a chave: <code>{doisFatores.segredo}</code></p>
             <input className="input" aria-label="Código de 6 dígitos do autenticador" placeholder="Código de 6 dígitos" inputMode="numeric" autoComplete="one-time-code" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
@@ -222,8 +235,8 @@ export function Conta() {
         ) : <button className="btn secondary" onClick={iniciar2fa}>Ativar verificação em duas etapas</button>}
       </div>
 
-      <div className="card wide stack">
-        <h3>Sessões ativas</h3>
+      <div className="secao">
+        <h2>Sessões ativas</h2>
         {sessoes.map((x) => (
           <div className="row" key={x.id} style={{ flexWrap: "wrap" }}>
             <span className="note">
@@ -235,8 +248,8 @@ export function Conta() {
         {sessoes.length > 1 && <button className="btn secondary" onClick={encerrarOutras}>Encerrar todas as outras</button>}
       </div>
 
-      <div className="card wide stack">
-        <h3>Tokens</h3>
+      <div className="secao">
+        <h2>Tokens</h2>
         <p className="note">O token da extensão é criado automaticamente na tela Coleta assistida. Aqui você cria um token somente leitura para planilhas/BI.</p>
         <div className="toolbar">
           <button className="btn secondary" onClick={() => criarToken("leitura")}>Criar token de leitura</button>
@@ -308,8 +321,9 @@ export function Usuarios() {
 
   return (
     <div className="page">
-      <div className="card wide stack">
-        <h3>Novo usuário</h3>
+      <CabecalhoPagina titulo="Usuários" apoio="Contas, papéis, atribuições, sessões e auditoria." />
+      <div className="secao">
+        <h2>Novo usuário</h2>
         <form className="grid-2" onSubmit={criar}>
           <input className="input" type="email" required aria-label="E-mail do novo usuário" placeholder="E-mail" value={novo.email} onChange={(e) => setNovo({ ...novo, email: e.target.value })} />
           <input className="input" aria-label="Nome do novo usuário" placeholder="Nome" value={novo.nome} onChange={(e) => setNovo({ ...novo, nome: e.target.value })} />
@@ -322,7 +336,7 @@ export function Usuarios() {
       </div>
 
       {lista.map((u) => (
-        <div className="card wide stack" key={u.id}>
+        <div className="secao" key={u.id}>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <strong>{u.nome || u.email}</strong> <span className="note">{u.email}</span>
             <select className="input" aria-label={`Papel de ${u.nome || u.email}`} value={u.papel} onChange={(e) => alterar(u.id, { papel: e.target.value })}>
@@ -352,8 +366,8 @@ export function Usuarios() {
         </div>
       ))}
 
-      <div className="card wide stack">
-        <h3>Retenção dos prints</h3>
+      <div className="secao">
+        <h2>Retenção dos prints</h2>
         <p className="note">Prints podem mostrar nome e CEP de quem coletou. Apague os antigos depois de N dias (0 = guardar para sempre). O histórico de preços continua.</p>
         <div className="row" style={{ flexWrap: "wrap" }}>
           <label className="row"><span className="note">Dias</span>
@@ -365,8 +379,8 @@ export function Usuarios() {
         {msgRetencao && <p className="status" role="status">{msgRetencao}</p>}
       </div>
 
-      <div className="card wide stack">
-        <h3>Sessões ativas de todos</h3>
+      <div className="secao">
+        <h2>Sessões ativas de todos</h2>
         {sessoes.map((x) => (
           <div className="row" key={x.id} style={{ flexWrap: "wrap" }}>
             <span className="note">{x.usuario} · último uso {x.ultimo_uso} · IP {x.ip || "—"}{x.atual ? " · (a sua)" : ""}</span>
@@ -375,8 +389,8 @@ export function Usuarios() {
         ))}
       </div>
 
-      <div className="card wide stack">
-        <h3>Auditoria (últimos 50 eventos)</h3>
+      <div className="secao">
+        <h2>Auditoria (últimos 50 eventos)</h2>
         {auditoria.map((a) => (
           <p className="note" key={a.id}>{a.em} · {a.usuario || "—"} · {a.acao} {a.alvo}</p>
         ))}

@@ -13,7 +13,8 @@ const VARIANTE = {
   ERRO: "",
 };
 
-export const variantePorStatus = (status) => VARIANTE[String(status || "").replaceAll(" ", "_").replace("/_", "")] ?? "";
+const normalizar = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replaceAll(" ", "_").split("_/")[0];
+export const variantePorStatus = (status) => VARIANTE[normalizar(status)] ?? "";
 export const rotuloDoStatus = (status) => String(status || "").replaceAll("_", " ");
 
 /** Selo de texto curto. `status` escolhe a variante; `variante` força (ok | aviso | erro). */

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../auth.jsx";
+import Icone from "../ui/Icone.jsx";
+import Selo from "../ui/Selo.jsx";
+import { CabecalhoPagina } from "../ui/Pagina.jsx";
 
 const MOTIVOS = {
   LINK_QUEBRADO: "Link quebrado",
@@ -55,73 +58,58 @@ export default function Review() {
 
   return (
     <div className="page">
-      <section className="hero">
-        <span className="eyebrow">Links</span>
-        <div className="section-heading">
-          <div className="card-title">
-            <h1>Revisão de links</h1>
-            <p>Links que falharam e não puderam ser corrigidos com segurança. Escolha o anúncio certo ou cole um link.</p>
-          </div>
-          <div className="toolbar">
-            <button className="btn secondary" onClick={carregar} disabled={loading}>
-              Atualizar
-            </button>
-          </div>
-        </div>
-        {msg && <p className="status mt-2">{msg}</p>}
-      </section>
+      <CabecalhoPagina titulo="Revisão de links" apoio="Links que falharam e não puderam ser corrigidos com segurança. Escolha o anúncio certo ou cole um link.">
+        <button className="btn" onClick={carregar} disabled={loading}>
+          <Icone nome="atualizar" tamanho={15} /> Atualizar
+        </button>
+      </CabecalhoPagina>
+      {msg && <p className="status" role="status">{msg}</p>}
 
-      {!loading && itens.length === 0 && (
-        <div className="card">
-          <p className="muted">Nenhum link aguardando revisão.</p>
-        </div>
-      )}
+      {!loading && itens.length === 0 && <p className="note">Nenhum link aguardando revisão.</p>}
 
       {itens.map((r) => (
-        <div key={r.id} className="card wide stack">
-          <div className="section-heading">
+        <article key={r.id} className="revisao" aria-label={`Revisão de ${r.produto.nome}`}>
+          <header className="section-heading">
             <div className="card-title">
-              <span className="eyebrow">{MOTIVOS[r.motivo] || r.motivo}</span>
-              <h3>{r.produto.nome}</h3>
-              <p className="note">
-                {r.produto.loja} · desde {fmtData(r.criado_em)}
-                {r.ultima_coleta?.erro_detalhe ? ` · ${r.ultima_coleta.erro_detalhe}` : ""}
-              </p>
+              <div className="row">
+                <Selo variante="aviso">{MOTIVOS[r.motivo] || r.motivo}</Selo>
+                <span className="muted">
+                  {r.produto.loja} · desde {fmtData(r.criado_em)}
+                  {r.ultima_coleta?.erro_detalhe ? ` · ${r.ultima_coleta.erro_detalhe}` : ""}
+                </span>
+              </div>
+              <h2>{r.produto.nome}</h2>
             </div>
             <button className="btn ghost" disabled={!pode("coletor")} onClick={() => window.confirm("Desativar este produto?") && resolver(r.id, "desativar")}>
               Desativar produto
             </button>
-          </div>
+          </header>
 
           <div className="grid-2">
             <div className="stack">
-              <strong>Link atual</strong>
-              <a href={r.produto.url_atual} target="_blank" rel="noreferrer" style={{ wordBreak: "break-all" }}>
+              <h4>Link atual</h4>
+              <a href={r.produto.url_atual} target="_blank" rel="noreferrer noopener" style={{ wordBreak: "break-all" }}>
                 {r.produto.url_atual}
               </a>
               {r.ultima_coleta?.print_url && (
-                <a href={r.ultima_coleta.print_url} target="_blank" rel="noreferrer">
-                  <img
-                    src={r.ultima_coleta.print_url}
-                    alt="Print da falha"
-                    style={{ maxWidth: "100%", borderRadius: 8, border: "1px solid var(--border, #ddd)" }}
-                  />
+                <a href={r.ultima_coleta.print_url} target="_blank" rel="noreferrer noopener" aria-label="Abrir o print da falha em tamanho real">
+                  <img src={r.ultima_coleta.print_url} alt="Print da falha" className="print-revisao" />
                 </a>
               )}
             </div>
 
             <div className="stack">
-              <strong>Candidatos sugeridos</strong>
+              <h4>Candidatos sugeridos</h4>
               {r.candidatos.length === 0 && <span className="muted">Nenhum candidato seguro foi encontrado.</span>}
               {r.candidatos.map((c) => (
-                <div key={c.url} className="card ghost stack">
+                <div key={c.url} className="candidato stack">
                   <span>{c.titulo}</span>
-                  <a href={c.url} target="_blank" rel="noreferrer" style={{ wordBreak: "break-all", fontSize: 13 }}>
+                  <a href={c.url} target="_blank" rel="noreferrer noopener" style={{ wordBreak: "break-all", fontSize: "var(--t-sm)" }}>
                     {c.url}
                   </a>
                   <div className="toolbar">
-                    <span className="chip chip-active">Confiança {Math.round(c.nota * 100)}%</span>
-                    {c.verificado && <span className="chip">Página confirmada</span>}
+                    <Selo variante="aviso">Confiança {Math.round(c.nota * 100)}%</Selo>
+                    {c.verificado && <Selo variante="ok">Página confirmada</Selo>}
                     <button className="btn primary" disabled={!pode("coletor")} onClick={() => resolver(r.id, "aprovar", c.url)}>
                       Aprovar este
                     </button>
@@ -129,16 +117,17 @@ export default function Review() {
                 </div>
               ))}
 
-              <strong>Colar link manualmente</strong>
+              <h4>Colar link manualmente</h4>
               <div className="toolbar">
                 <input
                   style={{ flex: 1, minWidth: 220 }}
+                  aria-label={`Link para ${r.produto.nome}`}
                   placeholder="https://..."
                   value={manual[r.id] || ""}
                   onChange={(e) => setManual({ ...manual, [r.id]: e.target.value })}
                 />
                 <button
-                  className="btn secondary"
+                  className="btn"
                   disabled={!(manual[r.id] || "").trim()}
                   onClick={() => resolver(r.id, "aprovar", manual[r.id].trim())}
                 >
@@ -147,7 +136,7 @@ export default function Review() {
               </div>
             </div>
           </div>
-        </div>
+        </article>
       ))}
     </div>
   );

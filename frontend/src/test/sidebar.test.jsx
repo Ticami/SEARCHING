@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "./mock-api.js";
@@ -101,12 +101,12 @@ describe("Menu lateral no App", () => {
     // recolhido: o menu continua ali (só ícones); cada link mantém o nome para leitores de tela e teclado
     expect(document.querySelector(".layout")).toHaveClass("sidebar-recolhida");
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(screen.getByRole("link", { name: "Relatórios" })).toHaveAttribute("title", "Relatórios");
+    expect(within(nav).getByRole("link", { name: "Relatórios" })).toHaveAttribute("title", "Relatórios");
     expect(nav.querySelectorAll(".nav-icone").length).toBeGreaterThanOrEqual(7);
     expect(nav.querySelector(".nav-icone svg")).toHaveAttribute("aria-hidden", "true"); // ícone decorativo (SVG)
     expect(document.body.textContent).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u); // sem emojis como ícones
     await u.click(screen.getByRole("button", { name: "Expandir o menu lateral" }));
     expect(document.querySelector(".layout")).not.toHaveClass("sidebar-recolhida");
-    expect(screen.getByRole("link", { name: "Relatórios" })).toBeVisible();
+    expect(within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("link", { name: "Relatórios" })).toBeVisible();
   });
 });

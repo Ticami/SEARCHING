@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
+import Icone from "../ui/Icone.jsx";
+import { CabecalhoPagina, Secao, Tabela } from "../ui/Pagina.jsx";
 
 export default function Links() {
   const { pode } = useAuth();
@@ -68,73 +70,68 @@ export default function Links() {
 
   return (
     <div className="page">
-      <div className="card wide">
-        <div className="card-header">
-          <div className="card-title">
-            <span className="eyebrow">Catálogo monitorado</span>
-            <h2>Links Monitorados</h2>
-          </div>
-          <Link className="btn secondary" to="/app/links/historico">Histórico de trocas de link</Link>
-        </div>
+      <CabecalhoPagina titulo="Links" apoio={`${links.length} produto(s) monitorado(s)`}>
+        <Link className="btn" to="/app/links/historico">Histórico de trocas de link</Link>
+      </CabecalhoPagina>
 
-        <div className="card ghost stack">
-          <div className="form-inline">
-            <input
-              type="text"
-              placeholder="Nome do produto"
-              value={novoNome}
-              onChange={(e) => setNovoNome(e.target.value)}
-            />
-            <input
-              type="text"
-              placeholder="URL do produto"
-              value={novoLink}
-              onChange={(e) => setNovoLink(e.target.value)}
-            />
-            <select value={novaLoja} onChange={(e) => setNovaLoja(e.target.value)}>
-              <option value="">Selecione a loja</option>
-              {lojas.map((l) => (
-                <option key={l} value={l}>
-                  {l}
-                </option>
+      <section className="stack" aria-label="Adicionar produto">
+        <div className="form-inline">
+          <input
+            type="text"
+            aria-label="Nome do produto"
+            placeholder="Nome do produto"
+            value={novoNome}
+            onChange={(e) => setNovoNome(e.target.value)}
+          />
+          <input
+            type="text"
+            aria-label="URL do produto"
+            placeholder="URL do produto"
+            style={{ flex: "1 1 18rem" }}
+            value={novoLink}
+            onChange={(e) => setNovoLink(e.target.value)}
+          />
+          <select aria-label="Loja" value={novaLoja} onChange={(e) => setNovaLoja(e.target.value)}>
+            <option value="">Selecione a loja</option>
+            {lojas.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <button className="btn primary" onClick={adicionar} disabled={!pode("admin")}>
+            Adicionar
+          </button>
+        </div>
+        {mensagem && <p className="status" role="status">{mensagem}</p>}
+      </section>
+
+      {lojas.map((nomeGrupo) => (
+        <Secao key={nomeGrupo} titulo={nomeGrupo} acoes={<span className="muted">{grupos[nomeGrupo].length} link(s)</span>}>
+          <Tabela legenda={`Links de ${nomeGrupo}`}>
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Link</th>
+                <th>Loja</th>
+                <th><span className="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {grupos[nomeGrupo].map((l, i) => (
+                <RowLink key={`${l.LINK}-${i}`} row={l} onChanged={carregar} />
               ))}
-            </select>
-            <button className="btn primary" onClick={adicionar} disabled={!pode("admin")}>
-              Adicionar
-            </button>
-          </div>
-
-          {mensagem && <p className="status">{mensagem}</p>}
-        </div>
-
-        {lojas.map((nomeGrupo) => (
-          <div key={nomeGrupo} className="table-container links-group" style={{ marginTop: 16 }}>
-            <h3>{nomeGrupo}</h3>
-            <table>
-              <thead>
+              {grupos[nomeGrupo].length === 0 && (
                 <tr>
-                  <th>PRODUTO</th>
-                  <th>LINK</th>
-                  <th>LOJA</th>
-                  <th>AÇÕES</th>
+                  <td colSpan={4} className="muted">
+                    Sem links cadastrados
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {grupos[nomeGrupo].map((l, i) => (
-                  <RowLink key={`${l.LINK}-${i}`} row={l} onChanged={carregar} />
-                ))}
-                {grupos[nomeGrupo].length === 0 && (
-                  <tr>
-                    <td colSpan={4} className="muted">
-                      Sem links cadastrados
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        ))}
-      </div>
+              )}
+            </tbody>
+          </Tabela>
+        </Secao>
+      ))}
     </div>
   );
 }
@@ -181,27 +178,28 @@ function RowLink({ row, onChanged }) {
     onChanged();
   };
 
+  const nome = row["NOME COMERCIAL"];
   return (
     <tr>
       <td>
         {edit ? (
-          <input value={draft.nome} onChange={(e) => setDraft({ ...draft, nome: e.target.value })} />
+          <input aria-label={`Nome de ${nome}`} value={draft.nome} onChange={(e) => setDraft({ ...draft, nome: e.target.value })} />
         ) : (
-          row["NOME COMERCIAL"]
+          nome
         )}
       </td>
       <td>
         {edit ? (
-          <input value={draft.link} onChange={(e) => setDraft({ ...draft, link: e.target.value })} />
+          <input aria-label={`Link de ${nome}`} value={draft.link} onChange={(e) => setDraft({ ...draft, link: e.target.value })} />
         ) : (
-          <a href={row.LINK} target="_blank" rel="noreferrer">
-            abrir
+          <a href={row.LINK} target="_blank" rel="noreferrer noopener" aria-label={`Abrir o anúncio de ${nome} (nova aba)`}>
+            abrir <Icone nome="externo" tamanho={13} style={{ verticalAlign: "-2px" }} />
           </a>
         )}
       </td>
       <td>
         {edit ? (
-          <select value={draft.loja} onChange={(e) => setDraft({ ...draft, loja: e.target.value })}>
+          <select aria-label={`Loja de ${nome}`} value={draft.loja} onChange={(e) => setDraft({ ...draft, loja: e.target.value })}>
             <option>Magazine Luiza</option>
             <option>Amazon</option>
             <option>Casas Bahia</option>
@@ -210,22 +208,22 @@ function RowLink({ row, onChanged }) {
           row.LOJA
         )}
       </td>
-      <td>
+      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
         {edit ? (
           <>
             <button className="btn primary" onClick={salvar}>
               Salvar
             </button>
-            <button className="btn ghost" style={{ marginLeft: 6 }} onClick={() => setEdit(false)}>
+            <button className="btn ghost" onClick={() => setEdit(false)}>
               Cancelar
             </button>
           </>
         ) : (
           <>
-            <button className="btn secondary" onClick={() => setEdit(true)} disabled={!pode("coletor") || !meu}>
+            <button className="btn" onClick={() => setEdit(true)} disabled={!pode("coletor") || !meu} aria-label={`Editar ${nome}`}>
               Editar
             </button>
-            <button className="btn ghost" style={{ marginLeft: 6 }} onClick={remover} disabled={!pode("admin")}>
+            <button className="btn ghost" onClick={remover} disabled={!pode("admin")} aria-label={`Remover ${nome}`}>
               Remover
             </button>
           </>

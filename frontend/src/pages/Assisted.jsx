@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth.jsx";
+import Selo, { rotuloDoStatus, variantePorStatus } from "../ui/Selo.jsx";
+import { CabecalhoPagina, Secao } from "../ui/Pagina.jsx";
 
 const INTERVALO_MS = 3000; // a extensão também impõe este intervalo mínimo entre páginas
 
@@ -10,8 +12,6 @@ const ETAPAS = {
   menu: "Abrindo as opções de pagamento…",
   enviando: "Enviando ao SEARCHING…",
 };
-
-const STATUS_COR = { OK: "#34d399", SUSPEITO: "#fbbf24", BLOQUEIO: "#f87171", LINK_QUEBRADO: "#f87171" };
 
 const EXPLICACAO = {
   BLOQUEIO: "A loja bloqueou esta página. Nada foi forçado: ficou registrado como BLOQUEIO, com o print do erro.",
@@ -259,135 +259,106 @@ export default function Assisted() {
   };
 
   // ---------- tela ----------
-  // produtos desta sessão cuja última coleta não foi OK (inclui SUSPEITO): aparecem no aviso amarelo até serem refeitos
+  // produtos desta sessão cuja última coleta não foi OK (inclui SUSPEITO): aparecem no aviso fixo até serem refeitos
   const erros = itens.filter((i) => i.coleta && i.coleta.status !== "OK");
   const concluidos = sess?.ativa ? sess.concluidos : 0;
   const total = sess?.ativa ? sess.total : 0;
   const fmtVar = (v) => (v == null ? null : `${v > 0 ? "+" : ""}${String(v).replace(".", ",")}%`);
+  const pontoDe = (i) => (i.coleta ? variantePorStatus(i.coleta.status) || "neutro" : i.pulado ? "neutro" : "pendente");
+  const textoDoPonto = (i) => (i.coleta ? rotuloDoStatus(i.coleta.status) : i.pulado ? "pulado" : "pendente");
 
   return (
     <div className="page">
       {/* aviso fixo no topo: continua à vista enquanto você navega pelo resto da fila e some quando não há mais erro */}
       {sess?.ativa && erros.length > 0 && (
-        <div
-          role="alert"
-          style={{
-            position: "sticky", top: 0, zIndex: 20, marginBottom: 12, borderRadius: 12, padding: "10px 16px",
-            background: "#fbbf24", color: "#1f1600", boxShadow: "0 6px 24px rgba(0,0,0,0.35)",
-          }}
-        >
+        <div role="alert" className="aviso-fixo">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <strong>
-              ⚠ {erros.length} produto(s) com erro: {mostrarErros ? "ocultar" : "ver / refazer"}
+              {erros.length} produto(s) com erro: {mostrarErros ? "ocultar" : "ver / refazer"}
             </strong>
-            <button
-              data-testid="alternar-erros"
-              className="btn"
-              style={{ background: "#1f1600", color: "#fbbf24", border: "none" }}
-              onClick={() => setMostrarErros((v) => !v)}
-            >
+            <button data-testid="alternar-erros" className="btn" aria-expanded={mostrarErros} onClick={() => setMostrarErros((v) => !v)}>
               {mostrarErros ? "Ocultar" : "Ver erros"}
             </button>
           </div>
           {mostrarErros && (
-            <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "grid", gap: 8 }}>
+            <ul className="lista-erros">
               {erros.map((i) => (
                 <li key={i.produto_id} className="row" style={{ justifyContent: "space-between", gap: 12 }}>
                   <span>
                     <strong>{i.nome}</strong> · {i.coleta.status.replaceAll("_", " ")}
-                    {i.coleta.detalhe ? <span style={{ opacity: 0.8 }}> ({i.coleta.detalhe})</span> : null}
+                    {i.coleta.detalhe ? <span className="mudo"> ({i.coleta.detalhe})</span> : null}
                   </span>
-                  <button
-                    data-testid="refazer-erro"
-                    className="btn"
-                    style={{ background: "#1f1600", color: "#fbbf24", border: "none" }}
-                    disabled={!podeNavegar}
-                    onClick={() => abrir(i)}
-                  >
+                  <button data-testid="refazer-erro" className="btn" disabled={!podeNavegar} onClick={() => abrir(i)}>
                     Refazer
                   </button>
                 </li>
               ))}
             </ul>
           )}
-          <div style={{ fontSize: 12, marginTop: 6, opacity: 0.85 }}>Refazer abre uma página por clique, como no Próximo.</div>
+          <p className="note">Refazer abre uma página por clique, como no Próximo.</p>
         </div>
       )}
 
-      <section className="hero">
-        <span className="eyebrow">Magazine Luiza</span>
-        <div className="section-heading">
-          <div className="card-title">
-            <h1>Coleta assistida</h1>
-            <p>Você aperta Próximo, o Chrome abre o produto e o preço e o print aparecem aqui. Uma página por clique.</p>
-          </div>
-          <div className="toolbar">
-            <span className={`chip ${ext.estado === "ok" ? "chip-active" : ""}`} role="status" aria-live="polite">
-              {ext.estado === "procurando" && "Procurando a extensão…"}
-              {ext.estado === "ok" && `Extensão conectada (v${ext.versao})`}
-              {ext.estado === "ausente" && "Extensão não detectada"}
-              {ext.estado === "outro_servidor" && "Extensão configurada para outro servidor"}
-            </span>
-          </div>
-        </div>
+      <CabecalhoPagina titulo="Coleta assistida" apoio="Magazine Luiza. Você aperta Próximo, o Chrome abre o produto, e o preço e o print aparecem aqui. Uma página por clique.">
+        <span className={`chip ${ext.estado === "ok" ? "chip-active" : ""}`} role="status" aria-live="polite">
+          {ext.estado === "procurando" && "Procurando a extensão…"}
+          {ext.estado === "ok" && `Extensão conectada (v${ext.versao})`}
+          {ext.estado === "ausente" && "Extensão não detectada"}
+          {ext.estado === "outro_servidor" && "Extensão configurada para outro servidor"}
+        </span>
+      </CabecalhoPagina>
 
-        {ext.estado === "outro_servidor" && (
-          <div className="card ghost stack mt-2">
-            <strong>A extensão aponta para outro servidor</strong>
-            <span className="note">
-              Servidor configurado na extensão: <code>{ext.servidor}</code>. Abra as opções da extensão (<code>chrome://extensions</code> ou{" "}
-              <code>edge://extensions</code> → Detalhes → Opções da extensão), informe o endereço deste site e recarregue esta página.
-            </span>
-          </div>
-        )}
-        {ext.estado === "ausente" && (
-          <div className="card ghost stack mt-2">
-            <strong>Instale a extensão uma vez</strong>
-            <span className="note">
-              No Chrome, abra <code>chrome://extensions</code>, ligue o <strong>Modo do desenvolvedor</strong>, clique em{" "}
-              <strong>Carregar sem compactação</strong> e escolha a pasta <code>extensao</code> do projeto. Depois, recarregue esta página.
-            </span>
-            <div className="toolbar">
-              <button className="btn secondary" onClick={parear}>
-                Procurar de novo
-              </button>
+      {(ext.estado === "outro_servidor" || ext.estado === "ausente" || msg || foraDaFila.length > 0) && (
+        <div className="stack">
+          {ext.estado === "outro_servidor" && (
+            <div className="nota-bloco stack">
+              <strong>A extensão aponta para outro servidor</strong>
+              <span className="note">
+                Servidor configurado na extensão: <code>{ext.servidor}</code>. Abra as opções da extensão (<code>chrome://extensions</code> ou{" "}
+                <code>edge://extensions</code> → Detalhes → Opções da extensão), informe o endereço deste site e recarregue esta página.
+              </span>
             </div>
-          </div>
-        )}
-        {msg && <p className="status mt-2" role="status">{msg}</p>}
-        {foraDaFila.length > 0 && (
-          <p className="note mt-2">Ficaram fora da sua fila (em coleta por outra pessoa): {foraDaFila.join(", ")}</p>
-        )}
-      </section>
+          )}
+          {ext.estado === "ausente" && (
+            <div className="nota-bloco stack">
+              <strong>Instale a extensão uma vez</strong>
+              <span className="note">
+                No Chrome, abra <code>chrome://extensions</code>, ligue o <strong>Modo do desenvolvedor</strong>, clique em{" "}
+                <strong>Carregar sem compactação</strong> e escolha a pasta <code>extensao</code> do projeto. Depois, recarregue esta página.
+              </span>
+              <div className="toolbar">
+                <button className="btn" onClick={parear}>
+                  Procurar de novo
+                </button>
+              </div>
+            </div>
+          )}
+          {msg && <p className="status" role="status">{msg}</p>}
+          {foraDaFila.length > 0 && (
+            <p className="note">Ficaram fora da sua fila (em coleta por outra pessoa): {foraDaFila.join(", ")}</p>
+          )}
+        </div>
+      )}
 
       {resumo && (
-        <div className="card wide stack">
-          <div className="card-title">
-            <span className="eyebrow">Execução encerrada</span>
-            <h3>
-              {resumo.ok} de {resumo.total} com sucesso
-            </h3>
-          </div>
+        <Secao titulo="Execução encerrada">
+          <p className="valor-resumo num-serif">{resumo.ok} de {resumo.total} com sucesso</p>
           <p className="note">
             {resumo.falhas} com falha · {resumo.pulados} pulado(s) · {resumo.em_revisao} aguardando revisão · {resumo.alertas} alerta(s) de preço.
             Os dados já estão nos Relatórios, nas Curvas e nos Prints.
           </p>
-        </div>
+        </Secao>
       )}
 
       {!sess?.ativa && (
-        <div className="card wide stack">
-          <div className="card-title">
-            <span className="eyebrow">Passo a passo</span>
-            <h3>Antes de começar</h3>
-          </div>
-          <ol className="note" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
+        <Secao titulo="Antes de começar">
+          <ol className="passos-curtos">
             <li>Deixe esta tela num monitor. Ao começar, o Chrome abre uma <strong>janela só da Magalu</strong>: arraste-a para o outro monitor e deixe lá.</li>
             <li>Confira se o resultado preenchido bate com o print e aperte <strong>Próximo</strong> (ou espaço, ou a seta →).</li>
             <li>No fim, <strong>Encerrar</strong> fecha a execução e envia o resumo, se estiver ligado em Alertas.</li>
           </ol>
           {modo === "hospedado" && (
-            <p className="note" role="note">
+            <p className="nota-bloco note" role="note">
               <strong>Privacidade:</strong> o print sai do <em>seu</em> navegador e fica guardado no servidor da equipe. Se você estiver logado na loja, ele
               pode mostrar seu nome ou CEP. Use um perfil do navegador sem login na loja e/ou o recorte abaixo. Você só coleta os produtos
               atribuídos a você, e o servidor registra quem fez cada captura.
@@ -398,48 +369,49 @@ export default function Assisted() {
             <input type="number" min="0" max="400" style={{ width: 90 }} value={recorte} onChange={(e) => salvarRecorte(e.target.value)} />
           </label>
           <div className="toolbar">
-            <button className="btn primary" onClick={iniciar} disabled={ext.estado !== "ok"}>
+            <button className="btn primary grande" onClick={iniciar} disabled={ext.estado !== "ok"}>
               Começar coleta assistida
             </button>
           </div>
-        </div>
+        </Secao>
       )}
 
       {sess?.ativa && (
         <>
-          <div className="card wide stack">
+          <section className="secao" aria-label="Fila de produtos">
             <div className="section-heading">
-              <strong>
+              <strong className="num">
                 {concluidos} de {total} produtos
               </strong>
-              <div className="toolbar">
-                <button className="btn ghost" onClick={encerrar}>
-                  Encerrar
-                </button>
-              </div>
+              <button className="btn" onClick={encerrar}>
+                Encerrar
+              </button>
             </div>
-            <div style={{ height: 6, borderRadius: 6, background: "rgba(255,255,255,0.08)" }}>
-              <div style={{ height: 6, borderRadius: 6, width: `${total ? (concluidos / total) * 100 : 0}%`, background: "#7c5cff", transition: "width .3s" }} />
+            <div className="progresso" role="progressbar" aria-label="Produtos coletados" aria-valuemin={0} aria-valuemax={total} aria-valuenow={concluidos}>
+              <div style={{ width: `${total ? (concluidos / total) * 100 : 0}%` }} />
             </div>
             <div className="folders">
               {itens.map((i) => (
                 <button
                   key={i.produto_id}
                   className={`btn chip ${i.produto_id === atualId ? "chip-active" : ""}`}
-                  title={i.coleta ? i.coleta.status : i.pulado ? "pulado" : "pendente"}
+                  title={textoDoPonto(i)}
+                  aria-pressed={i.produto_id === atualId}
                   onClick={() => podeNavegar && abrir(i)}
-                  style={{ opacity: i.concluido && i.produto_id !== atualId ? 0.75 : 1 }}
+                  style={{ opacity: i.concluido && i.produto_id !== atualId ? 0.8 : 1 }}
                 >
-                  <span style={{ color: i.coleta ? STATUS_COR[i.coleta.status] || "#fbbf24" : i.pulado ? "#9aa5b1" : "#64748b" }}>●</span> {i.nome}
+                  <i className={`ponto ${pontoDe(i)}`} aria-hidden="true" />
+                  {i.nome}
+                  <span className="sr-only"> ({textoDoPonto(i)})</span>
                 </button>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="card wide stack" style={{ minHeight: 360 }}>
+          <section className="secao coleta-atual" aria-label="Produto atual" style={{ minHeight: 360 }}>
             {!atual && (
               <div className="stack">
-                <h3>Pronto para o primeiro produto</h3>
+                <h2>Pronto para o primeiro produto</h2>
                 <p className="note">Clique em Próximo para abrir {proximoPendente ? <strong>{proximoPendente.nome}</strong> : "o produto"} na janela da Magalu.</p>
               </div>
             )}
@@ -448,21 +420,17 @@ export default function Assisted() {
               <>
                 <div className="section-heading">
                   <div className="card-title">
-                    <span className="eyebrow">
+                    <span className="muted num">
                       {itens.indexOf(atual) + 1} de {total} · {atual.loja}
                     </span>
-                    <h2 style={{ margin: 0 }}>{atual.nome}</h2>
+                    <h2>{atual.nome}</h2>
                   </div>
-                  {resultado && (
-                    <span className="chip" style={{ borderColor: STATUS_COR[resultado.status] || "#fbbf24", color: STATUS_COR[resultado.status] || "#fbbf24" }}>
-                      {resultado.status.replaceAll("_", " ")}
-                    </span>
-                  )}
+                  {resultado && <Selo status={resultado.status} />}
                 </div>
 
                 {aguardando && (
-                  <div className="stack">
-                    <p style={{ fontSize: 20, margin: 0 }}>{etapa && ETAPAS[etapa.etapa] ? ETAPAS[etapa.etapa] : "Aguardando a extensão…"}</p>
+                  <div className="stack" role="status">
+                    <p className="etapa">{etapa && ETAPAS[etapa.etapa] ? ETAPAS[etapa.etapa] : "Aguardando a extensão…"}</p>
                     {etapa && etapa.etapa === "aviso" && <span className="muted">{etapa.detalhe}</span>}
                   </div>
                 )}
@@ -472,32 +440,32 @@ export default function Assisted() {
                     <div className="stack">
                       <div>
                         <span className="muted">PIX</span>
-                        <div style={{ fontSize: 44, fontWeight: 700, lineHeight: 1.1 }}>{resultado.pix || "—"}</div>
+                        <div className="preco-grande num-serif">{resultado.pix || "—"}</div>
                         {resultado.variacao_pct != null && (
-                          <span style={{ color: resultado.variacao_pct < 0 ? "#34d399" : resultado.variacao_pct > 0 ? "#fbbf24" : undefined }}>
+                          <span className={`num ${resultado.variacao_pct < 0 ? "variacao-baixa" : ""}`}>
                             {fmtVar(resultado.variacao_pct)} <span className="muted">vs {resultado.preco_anterior}</span>
                           </span>
                         )}
                       </div>
                       <div>
                         <span className="muted">Cartão de crédito 1x</span>
-                        <div style={{ fontSize: 28, fontWeight: 600 }}>{resultado.cartao_1x || "—"}</div>
+                        <div className="preco-medio num-serif">{resultado.cartao_1x || "—"}</div>
                         {!resultado.cartao_1x && resultado.status === "OK" && <span className="muted">Não consegui ler o cartão: abra "opções de pagamento" na janela e use Refazer.</span>}
                       </div>
                       <span className="muted">
                         Vendedor: {resultado.vendedor || "—"} · {resultado.titulo || ""}
                       </span>
-                      {EXPLICACAO[resultado.status] && <p className="note" style={{ margin: 0 }}>{EXPLICACAO[resultado.status]}</p>}
+                      {EXPLICACAO[resultado.status] && <p className="note">{EXPLICACAO[resultado.status]}</p>}
                       {resultado.alerta && (
-                        <p className="note" style={{ margin: 0 }}>
+                        <p className="note">
                           {resultado.alerta.enviado ? "Queda de preço: e-mail de alerta enviado." : `Queda de preço detectada, mas o e-mail não saiu: ${resultado.alerta.erro}`}
                         </p>
                       )}
                     </div>
                     <div className="stack">
                       {resultado.print_url ? (
-                        <a href={resultado.print_url} target="_blank" rel="noreferrer">
-                          <img src={resultado.print_url} alt="Print da página" style={{ width: "100%", borderRadius: 10, border: "1px solid rgba(255,255,255,0.12)" }} />
+                        <a href={resultado.print_url} target="_blank" rel="noreferrer noopener" aria-label="Abrir o print em tamanho real">
+                          <img src={resultado.print_url} alt="Print da página" className="print-revisao" />
                         </a>
                       ) : (
                         <span className="muted">Sem print nesta coleta.</span>
@@ -509,7 +477,7 @@ export default function Assisted() {
                 {avisos.length > 0 && (
                   <div className="stack">
                     {avisos.map((a) => (
-                      <p key={a} className="note" style={{ margin: 0, color: "#fbbf24" }}>
+                      <p key={a} className="note" style={{ color: "var(--ouro)" }}>
                         Aviso: {a}
                       </p>
                     ))}
@@ -521,17 +489,11 @@ export default function Assisted() {
             )}
 
             {/* barra fixa na base da tela: o Próximo fica sempre à vista, sem rolar */}
-            <div
-              className="toolbar"
-              style={{
-                marginTop: "auto", position: "sticky", bottom: 0, zIndex: 5, padding: 12, borderRadius: 12,
-                background: "rgba(10,16,30,0.94)", backdropFilter: "blur(6px)", border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <button className="btn primary" style={{ fontSize: 18, padding: "12px 28px" }} onClick={proximo} disabled={!podeProximo}>
+            <div className="barra-acoes">
+              <button className="btn primary grande" onClick={proximo} disabled={!podeProximo}>
                 {restamMs > 0 ? `Próximo (${Math.ceil(restamMs / 1000)} s)` : proximoPendente ? "Próximo →" : "Tudo coletado"}
               </button>
-              <button className="btn secondary" onClick={() => abrir(atual)} disabled={!atual || !podeNavegar}>
+              <button className="btn" onClick={() => abrir(atual)} disabled={!atual || !podeNavegar}>
                 Refazer
               </button>
               <button className="btn ghost" onClick={pular} disabled={!atual || aguardando || (atual && atual.concluido)}>
@@ -542,7 +504,7 @@ export default function Assisted() {
               </button>
               <span className="muted">Atalho: espaço ou →</span>
             </div>
-          </div>
+          </section>
         </>
       )}
     </div>

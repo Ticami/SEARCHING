@@ -1,4 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Icone from "../ui/Icone.jsx";
+import { CabecalhoPagina } from "../ui/Pagina.jsx";
+import Selo from "../ui/Selo.jsx";
 
 const fmtDia = (iso) => {
   const [y, m, d] = String(iso).split("-");
@@ -17,6 +20,7 @@ export default function Prints() {
   const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [modalImg, setModalImg] = useState("");
+  const fecharRef = useRef(null);
 
   useEffect(() => {
     fetch("/api/prints-galeria")
@@ -60,6 +64,7 @@ export default function Prints() {
     if (modalImg) {
       window.addEventListener("keydown", onKey);
       document.body.style.overflow = "hidden";
+      if (fecharRef.current) fecharRef.current.focus();
     }
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -76,91 +81,93 @@ export default function Prints() {
 
   return (
     <div className="page">
-      <div className="card wide">
-        <div className="card-header">
-          <div className="card-title">
-            <span className="eyebrow">Galeria</span>
-            <h2>Prints</h2>
-          </div>
-          <div className="toolbar">
-            <button className={`btn chip ${modo === "data" ? "chip-active" : ""}`} onClick={() => trocarModo("data")}>
-              Por data
-            </button>
-            <button className={`btn chip ${modo === "produto" ? "chip-active" : ""}`} onClick={() => trocarModo("produto")}>
-              Por produto
-            </button>
-          </div>
+      <CabecalhoPagina titulo="Prints" apoio="A prova de cada leitura: a página como estava no momento da coleta.">
+        <div className="toolbar" role="group" aria-label="Agrupar por">
+          <button className={`btn chip ${modo === "data" ? "chip-active" : ""}`} aria-pressed={modo === "data"} onClick={() => trocarModo("data")}>
+            Por data
+          </button>
+          <button className={`btn chip ${modo === "produto" ? "chip-active" : ""}`} aria-pressed={modo === "produto"} onClick={() => trocarModo("produto")}>
+            Por produto
+          </button>
         </div>
+      </CabecalhoPagina>
 
-        {modo === "data" && (
-          <div className="folders">
-            {datas.length === 0 && <p>Nenhuma coleta com print encontrada.</p>}
-            {datas.map((d) => (
-              <button
-                key={d.data}
-                className={`btn chip ${d.data === dataSel ? "chip-active" : ""}`}
-                onClick={() => escolherData(d.data)}
-              >
-                {fmtDia(d.data)} · {d.com_print}
-              </button>
+      {modo === "data" && (
+        <div className="folders" role="group" aria-label="Datas com prints">
+          {datas.length === 0 && <p className="note">Nenhuma coleta com print encontrada.</p>}
+          {datas.map((d) => (
+            <button
+              key={d.data}
+              className={`btn chip ${d.data === dataSel ? "chip-active" : ""}`}
+              aria-pressed={d.data === dataSel}
+              onClick={() => escolherData(d.data)}
+            >
+              {fmtDia(d.data)} · {d.com_print}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {modo === "produto" && (
+        <div className="toolbar">
+          <select aria-label="Produto" value={produtoSel} onChange={(e) => escolherProduto(e.target.value)}>
+            <option value="">Escolha um produto</option>
+            {produtos.map((p) => (
+              <option key={p.ID} value={p.ID}>
+                {p["NOME COMERCIAL"]}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {(dataSel || produtoSel) && (
+        <section className="gallery" aria-label="Galeria de prints">
+          <div className="gallery-header">
+            <h2>{modo === "data" ? fmtDia(dataSel) : produtos.find((p) => String(p.ID) === String(produtoSel))?.["NOME COMERCIAL"]}</h2>
+            <span className="muted" role="status">{carregando ? "Carregando..." : `${itens.length} print(s)`}</span>
+          </div>
+          <div className="gallery-grid">
+            {itens.map((it) => (
+              <figure key={it.id} className="thumb">
+                <div className="thumb-title" title={it.produto}>
+                  {modo === "data" ? it.produto : fmtHora(it.coletado_em)}
+                </div>
+                <button
+                  type="button"
+                  className="thumb-ampliar"
+                  onClick={() => setModalImg(it.print_url)}
+                  aria-label={`Ampliar o print de ${it.produto}, ${fmtHora(it.coletado_em)}`}
+                >
+                  <img src={it.print_url} alt={`Print da página de ${it.produto}`} loading="lazy" />
+                </button>
+                <figcaption className="thumb-actions">
+                  <div>{it.pix ? <strong className="num">PIX {it.pix}</strong> : <span className="muted">Sem preço</span>}</div>
+                  {it.cartao_1x && <div className="muted num">Cartão 1x {it.cartao_1x}</div>}
+                  <div className="row" style={{ gap: "var(--e-2)" }}>
+                    {modo === "data" && <span className="muted">{fmtHora(it.coletado_em)}</span>}
+                    {it.status !== "OK" && <Selo status={it.status} />}
+                  </div>
+                  <a href={it.print_url} download>
+                    <Icone nome="baixar" tamanho={13} style={{ verticalAlign: "-2px" }} /> Baixar
+                  </a>
+                </figcaption>
+              </figure>
             ))}
           </div>
-        )}
+        </section>
+      )}
 
-        {modo === "produto" && (
-          <div className="toolbar" style={{ marginBottom: 12 }}>
-            <select value={produtoSel} onChange={(e) => escolherProduto(e.target.value)}>
-              <option value="">Escolha um produto</option>
-              {produtos.map((p) => (
-                <option key={p.ID} value={p.ID}>
-                  {p["NOME COMERCIAL"]}
-                </option>
-              ))}
-            </select>
+      {modalImg && (
+        <div className="modal" onClick={() => setModalImg("")}>
+          <div className="modal-content" role="dialog" aria-modal="true" aria-label="Print ampliado" onClick={(e) => e.stopPropagation()}>
+            <button ref={fecharRef} className="icon-btn close" aria-label="Fechar" onClick={() => setModalImg("")}>
+              <Icone nome="fechar" tamanho={22} />
+            </button>
+            <img src={modalImg} alt="Visualização" />
           </div>
-        )}
-
-        {(dataSel || produtoSel) && (
-          <div className="gallery">
-            <div className="gallery-header">
-              <h3>{modo === "data" ? fmtDia(dataSel) : produtos.find((p) => String(p.ID) === String(produtoSel))?.["NOME COMERCIAL"]}</h3>
-              <span className="muted">{carregando ? "Carregando..." : `${itens.length} print(s)`}</span>
-            </div>
-            <div className="gallery-grid">
-              {itens.map((it) => (
-                <figure key={it.id} className="thumb">
-                  <div className="thumb-title" title={it.produto}>
-                    {modo === "data" ? it.produto : fmtHora(it.coletado_em)}
-                  </div>
-                  <img src={it.print_url} alt={it.produto} onClick={() => setModalImg(it.print_url)} />
-                  <figcaption className="thumb-actions" style={{ display: "block" }}>
-                    <div>{it.pix ? <strong>PIX {it.pix}</strong> : <span className="muted">Sem preço</span>}</div>
-                    {it.cartao_1x && <div className="muted">Cartão 1x {it.cartao_1x}</div>}
-                    <div className="muted" style={{ fontSize: 12 }}>
-                      {modo === "data" ? fmtHora(it.coletado_em) : null}
-                      {it.status !== "OK" ? ` ${modo === "data" ? "· " : ""}${it.status.replaceAll("_", " ")}` : ""}
-                    </div>
-                    <a href={it.print_url} download>
-                      Baixar
-                    </a>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {modalImg && (
-          <div className="modal" onClick={() => setModalImg("")}>
-            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-              <button className="icon-btn close" aria-label="Fechar" onClick={() => setModalImg("")}>
-                ×
-              </button>
-              <img src={modalImg} alt="Visualização" />
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../auth.jsx";
+import Selo from "../ui/Selo.jsx";
+import { CabecalhoPagina, Secao, Tabela } from "../ui/Pagina.jsx";
 
 const BASES_PRECO = { pix: "PIX", cartao_1x: "Cartão 1x" };
 const BASES_COMPARACAO = {
@@ -100,28 +102,14 @@ export default function Alerts() {
 
   return (
     <div className="page">
-      <section className="hero">
-        <span className="eyebrow">Monitoramento</span>
-        <div className="section-heading">
-          <div className="card-title">
-            <h1>Alertas de preço</h1>
-            <p>Receba um e-mail, com o print da página, quando o preço cair.</p>
-          </div>
-          <div className="toolbar">
-            <button className="btn primary" onClick={testarEmail} disabled={testando || !smtp?.configurado || !pode("admin")}>
-              {testando ? "Enviando..." : "Enviar e-mail de teste"}
-            </button>
-          </div>
-        </div>
-        {msg && <p className="status mt-2" role="status">{msg}</p>}
-      </section>
+      <CabecalhoPagina titulo="Alertas de preço" apoio="Um e-mail, com o print da página, quando o preço cai.">
+        <button className="btn primary" onClick={testarEmail} disabled={testando || !smtp?.configurado || !pode("admin")}>
+          {testando ? "Enviando..." : "Enviar e-mail de teste"}
+        </button>
+      </CabecalhoPagina>
+      {msg && <p className="status" role="status">{msg}</p>}
 
-      {/* ===== E-mail ===== */}
-      <div className="card wide stack">
-        <div className="card-title">
-          <span className="eyebrow">E-mail</span>
-          <h3>{smtp?.configurado ? "Configurado" : "Não configurado"}</h3>
-        </div>
+      <Secao titulo="E-mail" acoes={<Selo variante={smtp?.configurado ? "ok" : "aviso"}>{smtp?.configurado ? "Configurado" : "Não configurado"}</Selo>}>
         {smtp?.configurado ? (
           <p className="note">
             Envia de <strong>{smtp.remetente}</strong> para <strong>{smtp.destinatarios.join(", ")}</strong> via {smtp.servidor}.
@@ -131,7 +119,7 @@ export default function Alerts() {
             <p className="note">{smtp?.motivo}</p>
             <p className="note">
               Copie <code>.env.example</code> para <code>.env</code> na raiz do projeto e preencha. No Gmail, use uma{" "}
-              <strong>senha de app</strong> (exige verificação em duas etapas). As credenciais ficam só no seu computador.
+              <strong>senha de app</strong> (exige verificação em duas etapas).
             </p>
           </>
         )}
@@ -148,20 +136,16 @@ export default function Alerts() {
           />
         </label>
         <div className="toolbar">
-          <button className="btn secondary" onClick={salvarDestinatarios} disabled={!pode("admin")}>
+          <button className="btn" onClick={salvarDestinatarios} disabled={!pode("admin")}>
             Salvar destinatários
           </button>
+          <span className="note">A senha do e-mail nunca fica no banco: continua só no <code>.env</code>.</span>
         </div>
-        <p className="note">A senha do e-mail nunca fica no banco: continua só no <code>.env</code>.</p>
-      </div>
+      </Secao>
 
-      {/* ===== Regras globais ===== */}
-      <div className="card wide stack">
-        <div className="section-heading">
-          <div className="card-title">
-            <span className="eyebrow">Regras</span>
-            <h3>Padrão para todos os produtos</h3>
-          </div>
+      <Secao
+        titulo="Regras padrão"
+        acoes={
           <label className="row">
             <input
               type="checkbox"
@@ -170,8 +154,8 @@ export default function Alerts() {
             />
             <span>Alertas ativos</span>
           </label>
-        </div>
-
+        }
+      >
         <div className="grid-2">
           <label className="stack">
             <span>Queda mínima para avisar (%)</span>
@@ -208,154 +192,146 @@ export default function Alerts() {
             <span>N (dias) das comparações por menor preço / média</span>
             <input value={cfg.alerta_dias_janela ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_dias_janela: e.target.value })} />
           </label>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={cfg.resumo_diario_email === "1"}
-              onChange={(e) => setCfg({ ...cfg, resumo_diario_email: e.target.checked ? "1" : "0" })}
-            />
-            <span>Enviar e-mail de resumo ao fim de cada coleta</span>
-          </label>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={cfg.resumo_semanal_email === "1"}
-              onChange={(e) => setCfg({ ...cfg, resumo_semanal_email: e.target.checked ? "1" : "0" })}
-            />
-            <span>Enviar resumo semanal em Excel (agende <code>python -m searching.operacao resumo-semanal</code> uma vez por semana)</span>
-          </label>
+          <div className="stack">
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={cfg.resumo_diario_email === "1"}
+                onChange={(e) => setCfg({ ...cfg, resumo_diario_email: e.target.checked ? "1" : "0" })}
+              />
+              <span>Enviar e-mail de resumo ao fim de cada coleta</span>
+            </label>
+            <label className="row" style={{ alignItems: "flex-start" }}>
+              <input
+                type="checkbox"
+                checked={cfg.resumo_semanal_email === "1"}
+                onChange={(e) => setCfg({ ...cfg, resumo_semanal_email: e.target.checked ? "1" : "0" })}
+              />
+              <span>Enviar resumo semanal em Excel <span className="note">(agende <code>python -m searching.operacao resumo-semanal</code> uma vez por semana)</span></span>
+            </label>
+          </div>
         </div>
 
         <div className="toolbar">
           <button className="btn primary" onClick={salvarConfig} disabled={!pode("admin")}>
             Salvar padrão
           </button>
+          <span className="note">Só coletas válidas geram alerta, e o mesmo preço não é avisado duas vezes.</span>
         </div>
-        <div className="note">
-          Só coletas válidas geram alerta. Leituras suspeitas ou com falha são ignoradas, e o mesmo preço não é avisado duas vezes.
-        </div>
-      </div>
+      </Secao>
 
-      {/* ===== Regras por produto ===== */}
-      <div className="card wide stack">
-        <div className="card-title">
-          <span className="eyebrow">Regras</span>
-          <h3>Exceções por produto</h3>
-          <p className="note">Deixe em branco para usar o padrão acima.</p>
-        </div>
-        <div style={{ overflowX: "auto" }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Produto</th>
-                <th>Queda mín. (%)</th>
-                <th>Comparar com</th>
-                <th>Avisar abaixo de (R$)</th>
-                {modo === "hospedado" && <th>Receber no meu e-mail</th>}
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {regras.map((r) => (
-                <tr key={r.produto_id}>
-                  <td>{r.nome}</td>
+      <Secao titulo="Exceções por produto" acoes={<span className="muted">Em branco, vale o padrão.</span>}>
+        <Tabela legenda="Regras de alerta por produto">
+          <thead>
+            <tr>
+              <th>Produto</th>
+              <th>Queda mín. (%)</th>
+              <th>Comparar com</th>
+              <th>Avisar abaixo de (R$)</th>
+              {modo === "hospedado" && <th>Receber no meu e-mail</th>}
+              <th><span className="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {regras.map((r) => (
+              <tr key={r.produto_id}>
+                <td>{r.nome}</td>
+                <td>
+                  <input
+                    style={{ width: 80 }}
+                    aria-label={`Queda mínima de ${r.nome}`}
+                    value={r.alerta_pct ?? ""}
+                    onChange={(e) => editarRegra(r.produto_id, "alerta_pct", e.target.value)}
+                  />
+                </td>
+                <td>
+                  <select
+                    aria-label={`Comparar ${r.nome} com`}
+                    value={r.alerta_base || ""}
+                    onChange={(e) => editarRegra(r.produto_id, "alerta_base", e.target.value)}
+                  >
+                    <option value="">Padrão</option>
+                    {Object.entries(BASES_COMPARACAO).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <input
+                    style={{ width: 110 }}
+                    aria-label={`Preço-alvo de ${r.nome}`}
+                    placeholder="opcional"
+                    value={r.alerta_preco_alvo ?? ""}
+                    onChange={(e) => editarRegra(r.produto_id, "alerta_preco_alvo", e.target.value)}
+                  />
+                </td>
+                {modo === "hospedado" && (
                   <td>
                     <input
-                      style={{ width: 80 }}
-                      value={r.alerta_pct ?? ""}
-                      onChange={(e) => editarRegra(r.produto_id, "alerta_pct", e.target.value)}
+                      type="checkbox"
+                      aria-label={`Receber alertas de ${r.nome} no meu e-mail`}
+                      checked={assinados.includes(r.produto_id)}
+                      onChange={() => alternarAssinatura(r.produto_id)}
+                      disabled={!pode("coletor")}
                     />
                   </td>
-                  <td>
-                    <select value={r.alerta_base || ""} onChange={(e) => editarRegra(r.produto_id, "alerta_base", e.target.value)}>
-                      <option value="">Padrão</option>
-                      {Object.entries(BASES_COMPARACAO).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td>
-                    <input
-                      style={{ width: 110 }}
-                      placeholder="opcional"
-                      value={r.alerta_preco_alvo ?? ""}
-                      onChange={(e) => editarRegra(r.produto_id, "alerta_preco_alvo", e.target.value)}
-                    />
-                  </td>
-                  {modo === "hospedado" && (
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`Receber alertas de ${r.nome} no meu e-mail`}
-                        checked={assinados.includes(r.produto_id)}
-                        onChange={() => alternarAssinatura(r.produto_id)}
-                        disabled={!pode("coletor")}
-                      />
-                    </td>
-                  )}
-                  <td>
-                    <button className="btn secondary" onClick={() => salvarRegra(r)} disabled={!pode("coletor")}>
-                      Salvar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {regras.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="muted">
-                    Nenhum produto ativo.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* ===== Registro ===== */}
-      <div className="card wide stack">
-        <div className="card-title">
-          <span className="eyebrow">Registro</span>
-          <h3>Alertas enviados</h3>
-        </div>
-        <div style={{ overflowX: "auto" }}>
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Produto</th>
-                <th>Anterior</th>
-                <th>Atual</th>
-                <th>Queda</th>
-                <th>Situação</th>
+                )}
+                <td style={{ textAlign: "right" }}>
+                  <button className="btn" onClick={() => salvarRegra(r)} disabled={!pode("coletor")} aria-label={`Salvar regra de ${r.nome}`}>
+                    Salvar
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {(dados?.alertas || []).map((a) => (
-                <tr key={a.id}>
-                  <td>{fmtData(a.enviado_em)}</td>
-                  <td>{a.produto}</td>
-                  <td>{a.preco_anterior}</td>
-                  <td className="price">{a.preco_atual}</td>
-                  <td>{a.queda_pct > 0 ? `-${String(a.queda_pct).replace(".", ",")}%` : "—"}</td>
-                  <td title={a.erro || a.destinatario}>
-                    {a.sucesso ? `Enviado para ${a.destinatario}` : `Não enviado: ${a.erro || "erro desconhecido"}`}
-                  </td>
-                </tr>
-              ))}
-              {dados && dados.alertas.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="muted">
-                    Nenhum alerta ainda.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+            ))}
+            {regras.length === 0 && (
+              <tr>
+                <td colSpan={6} className="muted">
+                  Nenhum produto ativo.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </Tabela>
+      </Secao>
+
+      <Secao titulo="Alertas enviados">
+        <Tabela legenda="Alertas enviados">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Produto</th>
+              <th className="num">Anterior</th>
+              <th className="num">Atual</th>
+              <th className="num">Queda</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(dados?.alertas || []).map((a) => (
+              <tr key={a.id}>
+                <td className="num" style={{ textAlign: "left" }}>{fmtData(a.enviado_em)}</td>
+                <td>{a.produto}</td>
+                <td className="price">{a.preco_anterior}</td>
+                <td className="price">{a.preco_atual}</td>
+                <td className="price">{a.queda_pct > 0 ? `-${String(a.queda_pct).replace(".", ",")}%` : "—"}</td>
+                <td title={a.erro || a.destinatario}>
+                  {a.sucesso ? <Selo variante="ok">Enviado</Selo> : <Selo variante="erro">Não enviado</Selo>}{" "}
+                  <span className="mudo">{a.sucesso ? `para ${a.destinatario}` : a.erro || "erro desconhecido"}</span>
+                </td>
+              </tr>
+            ))}
+            {dados && dados.alertas.length === 0 && (
+              <tr>
+                <td colSpan={6} className="muted">
+                  Nenhum alerta ainda.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </Tabela>
+      </Secao>
     </div>
   );
 }

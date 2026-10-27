@@ -1,5 +1,20 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CabecalhoPagina, Metrica } from "../ui/Pagina.jsx";
+import { ESTILO_EIXO, ESTILO_GRADE, ESTILO_TOOLTIP } from "../ui/grafico.js";
+
+const brl = (v) => (v == null ? "—" : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }));
+
+// rótulo direto no fim da linha, no lugar de uma legenda separada
+const rotuloNoFim = (nome, total) =>
+  function RotuloNoFim({ x, y, index }) {
+    if (index !== total - 1 || x == null) return null;
+    return (
+      <text x={x + 8} y={y + 4} style={{ fill: "var(--texto)", fontSize: 12, fontFamily: "var(--fonte-corpo)" }}>
+        {nome}
+      </text>
+    );
+  };
 
 export default function Curves() {
   const [dados, setDados] = useState([]);
@@ -119,106 +134,94 @@ export default function Curves() {
   }, [dados, modeloSelecionado, lojaSelecionada, modelos, de, ate]);
 
   const modeloMostrando = modeloSelecionado || (modelos.length ? modelos[0] : "");
+  const precosPix = dataChart.map((r) => r.pix).filter((v) => v != null);
+  const ultimoPix = precosPix.length ? precosPix[precosPix.length - 1] : null;
 
   return (
     <div className="page">
-      <div className="card wide">
-        <div className="card-header">
-          <div className="card-title">
-            <span className="eyebrow">Tendências</span>
-            <h2>Curvas de Preço</h2>
-          </div>
+      <CabecalhoPagina titulo="Curvas de preço" apoio={modeloMostrando ? `${modeloMostrando}${lojaSelecionada !== "TODAS" ? ` · ${lojaSelecionada}` : ""}` : undefined} />
+
+      <section className="toolbar" aria-label="Filtros">
+        <div>
+          <label className="input-label" htmlFor="curva-modelo">Modelo</label>
+          <select id="curva-modelo" value={modeloSelecionado || modeloMostrando} onChange={(e) => setModeloSelecionado(e.target.value)}>
+            {modelos.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
         </div>
 
-        <div className="card ghost">
-          <div className="toolbar">
-            <div>
-              <label className="input-label">Modelo</label>
-              <select value={modeloSelecionado || modeloMostrando} onChange={(e) => setModeloSelecionado(e.target.value)}>
-                {modelos.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="input-label">Loja</label>
-              <select value={lojaSelecionada} onChange={(e) => setLojaSelecionada(e.target.value)}>
-                <option value="TODAS">Todas as lojas</option>
-                {lojas.map((l) => (
-                  <option key={l} value={l}>
-                    {l}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="input-label">De</label>
-              <input type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
-            </div>
-
-            <div>
-              <label className="input-label">Até</label>
-              <input type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
-            </div>
-          </div>
+        <div>
+          <label className="input-label" htmlFor="curva-loja">Loja</label>
+          <select id="curva-loja" value={lojaSelecionada} onChange={(e) => setLojaSelecionada(e.target.value)}>
+            <option value="TODAS">Todas as lojas</option>
+            {lojas.map((l) => (
+              <option key={l} value={l}>
+                {l}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {loading && <p className="muted">Carregando histórico...</p>}
-        {erro && <p className="status error">{erro}</p>}
+        <div>
+          <label className="input-label" htmlFor="curva-de">De</label>
+          <input id="curva-de" type="date" value={de} max={ate || undefined} onChange={(e) => setDe(e.target.value)} />
+        </div>
 
-        {!loading && !erro && !dataChart.length && <p className="muted">Nenhum dado encontrado para esse modelo/loja.</p>}
+        <div>
+          <label className="input-label" htmlFor="curva-ate">Até</label>
+          <input id="curva-ate" type="date" value={ate} min={de || undefined} onChange={(e) => setAte(e.target.value)} />
+        </div>
+      </section>
 
-        {!loading && !erro && dataChart.length > 0 && (
-          <div className="card ghost" style={{ marginTop: 12 }}>
-            <div style={{ width: "100%", height: 420 }}>
+      {loading && <p className="note">Carregando histórico...</p>}
+      {erro && <p className="status error" role="alert">{erro}</p>}
+
+      {!loading && !erro && !dataChart.length && <p className="note">Nenhum dado encontrado para esse modelo/loja.</p>}
+
+      {!loading && !erro && dataChart.length > 0 && (
+        <>
+          <section className="metricas" aria-label="Resumo da curva">
+            <Metrica destaque rotulo="Último PIX" valor={brl(ultimoPix)} />
+            <Metrica rotulo="Menor PIX" valor={brl(precosPix.length ? Math.min(...precosPix) : null)} />
+            <Metrica rotulo="Maior PIX" valor={brl(precosPix.length ? Math.max(...precosPix) : null)} />
+            <Metrica rotulo="Pontos na curva" valor={dataChart.length} />
+          </section>
+
+          <section className="secao" aria-label="Gráfico de preços">
+            <p className="chave-grafico" aria-hidden="true">
+              <span><i className="quadro linha-ouro" /> PIX</span>
+              <span><i className="quadro linha-clara" /> Cartão (1x)</span>
+            </p>
+            <div
+              className="grafico grafico-alto"
+              role="img"
+              aria-label={`Curva de preço de ${modeloMostrando}: ${dataChart.length} pontos, último PIX ${brl(ultimoPix)}`}
+            >
               <ResponsiveContainer>
-                <LineChart data={dataChart} margin={{ top: 16, right: 32, left: 0, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
-                  <XAxis dataKey="dataLabel" stroke="#75839d" />
-                  <YAxis stroke="#75839d" domain={[(min) => Math.floor(min * 0.97), (max) => Math.ceil(max * 1.03)]} />
+                <LineChart data={dataChart} margin={{ top: 16, right: 64, left: 8, bottom: 8 }}>
+                  <CartesianGrid vertical={false} {...ESTILO_GRADE} />
+                  <XAxis dataKey="dataLabel" {...ESTILO_EIXO} />
+                  <YAxis {...ESTILO_EIXO} width={56} domain={[(min) => Math.floor(min * 0.97), (max) => Math.ceil(max * 1.03)]} />
                   <Tooltip
-                    formatter={(value, name) => {
-                      if (value == null) return ["-", name];
-                      return [
-                        value.toLocaleString("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        }),
-                        name === "pix" ? "PIX" : "Cartão (1x)",
-                      ];
-                    }}
+                    contentStyle={ESTILO_TOOLTIP.conteudo}
+                    labelStyle={ESTILO_TOOLTIP.rotulo}
+                    cursor={{ stroke: "var(--linha-forte)" }}
+                    formatter={(value, name) => [value == null ? "-" : brl(value), name === "pix" ? "PIX" : "Cartão (1x)"]}
                     labelFormatter={(label) => `Data: ${label}`}
                   />
-                  <Legend formatter={(value) => (value === "pix" ? "PIX" : "Cartão (1x)")} />
-                  <Line type="monotone" dataKey="pix" stroke="#82ca9d" dot={{ r: 3 }} name="pix" connectNulls />
-                  <Line type="monotone" dataKey="credito" stroke="#8884d8" dot={{ r: 3 }} name="credito" connectNulls />
+                  <Line type="monotone" dataKey="pix" stroke="var(--ouro)" strokeWidth={2} dot={{ r: 2.5, fill: "var(--ouro)", stroke: "none" }}
+                    name="pix" connectNulls isAnimationActive={false} label={rotuloNoFim("PIX", dataChart.length)} />
+                  <Line type="monotone" dataKey="credito" stroke="var(--texto-2)" strokeWidth={1.5} strokeDasharray="5 4" dot={false}
+                    name="credito" connectNulls isAnimationActive={false} label={rotuloNoFim("Cartão", dataChart.length)} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          </div>
-        )}
-
-        {!loading && !erro && dataChart.length > 0 && (
-          <div className="card ghost" style={{ marginTop: 12 }}>
-            <h4>Resumo rápido</h4>
-            <p className="muted">
-              Modelo: <strong>{modeloMostrando}</strong>{" "}
-              {lojaSelecionada !== "TODAS" && (
-                <>
-                  | Loja: <strong>{lojaSelecionada}</strong>
-                </>
-              )}
-            </p>
-            <p className="muted">
-              Pontos na curva: <strong>{dataChart.length}</strong>
-            </p>
-          </div>
-        )}
-      </div>
+          </section>
+        </>
+      )}
     </div>
   );
 }
