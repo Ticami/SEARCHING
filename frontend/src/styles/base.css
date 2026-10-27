@@ -201,3 +201,7 @@ th.num { text-align: right; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* ---------- componentes de página ---------- */
+.num-serif { font-family: var(--fonte-titulo); font-variant-numeric: lining-nums tabular-nums; }
+.table-container:focus-visible { outline-offset: -2px; }

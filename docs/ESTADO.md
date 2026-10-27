@@ -48,6 +48,14 @@ relatórios. Dados 100% locais.
 
 ## Em andamento
 
+**Redesign do front-end** ("editorial e sóbrio": preto e dourado, tema escuro padrão + claro; sem mudar funcionalidade, API nem backend).
+Etapas: a) tokens/temas/fontes/botão de tema (`739cc86`) · b) componentes base e ícones (este commit) · c) landing · d) shell do app e rota `/app` ·
+e) telas · f) README/capturas. Regras do redesign: tokens só em `frontend/src/styles/tokens.css`; contraste WCAG AA conferido por
+`python scripts/verificar_contraste.py` (dois temas); tema aplicado por `frontend/public/tema-init.js` (sem flash; arquivo próprio por causa do CSP);
+ícones SVG próprios em `src/ui/Icone.jsx`; fontes Fraunces + IBM Plex (Google Fonts, `display=swap`).
+
+(Abaixo, o estado anterior ao redesign.)
+
 Nada no código. Concluídos: multiusuário (Fases 0 a 4), reforço de segurança (limite de requisições, sessões ativas, 2FA de admin, ids da
 extensão, retenção de prints), validações (Docker, PostgreSQL real, página de opções por HTTPS, Magalu real em HTML salvo), tópico 3
 (histórico de links, destinatários, assinaturas, resumo semanal) e **tópico 4 (qualidade)**:
