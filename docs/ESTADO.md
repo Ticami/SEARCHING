@@ -49,7 +49,7 @@ relatórios. Dados 100% locais.
 ## Em andamento
 
 **Redesign do front-end** ("editorial e sóbrio": preto e dourado, tema escuro padrão + claro; sem mudar funcionalidade, API nem backend).
-Etapas: a) tokens/temas/fontes/botão de tema (`739cc86`) · b) componentes base e ícones (este commit) · c) landing · d) shell do app e rota `/app` ·
+Etapas: a) tokens/temas/fontes/botão de tema (`739cc86`) · b) componentes base e ícones (`d8c1a43`) · c) landing em `/` (`pages/Landing.jsx`, conteúdo editável em `src/landing/conteudo.js`, números contados por `scripts/gerar_numeros.py` -> `src/landing/numeros.json`) com o app movido para `/app/...` (caminhos antigos redirecionam; `/redefinir` segue público) · d) shell do app ·
 e) telas · f) README/capturas. Regras do redesign: tokens só em `frontend/src/styles/tokens.css`; contraste WCAG AA conferido por
 `python scripts/verificar_contraste.py` (dois temas); tema aplicado por `frontend/public/tema-init.js` (sem flash; arquivo próprio por causa do CSP);
 ícones SVG próprios em `src/ui/Icone.jsx`; fontes Fraunces + IBM Plex (Google Fonts, `display=swap`).

@@ -1,1 +1,79 @@
-/* Página inicial pública (landing): preenchido na etapa c. */
+/* Página inicial pública. Editorial: serifa grande, filetes dourados, muito espaço em branco, uma imagem por vez. */
+
+.landing { min-height: 100vh; }
+.pular {
+  position: absolute; left: var(--e-3); top: -4rem; z-index: 100; padding: var(--e-2) var(--e-3); background: var(--ouro); color: var(--sobre-ouro);
+  border-radius: var(--raio); text-decoration: none;
+}
+.pular:focus { top: var(--e-3); }
+
+.lp-topo, .landing main, .lp-rodape { width: min(100% - 2 * var(--e-5), var(--largura-pagina)); margin-inline: auto; }
+
+.lp-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-4); padding: var(--e-5) 0; border-bottom: 1px solid var(--linha); }
+.lp-marca { font-family: var(--fonte-titulo); font-size: 1.25rem; letter-spacing: 0.06em; color: var(--texto); text-decoration: none; }
+.lp-marca:hover { color: var(--ouro-forte); }
+.lp-nav { display: flex; gap: var(--e-5); margin-left: auto; }
+.lp-nav a { color: var(--texto-2); text-decoration: none; font-size: var(--t-sm); }
+.lp-nav a:hover { color: var(--ouro-forte); text-decoration: underline; text-underline-offset: 0.3em; }
+.lp-topo-acoes { display: flex; align-items: center; gap: var(--e-3); }
+.btn-tema-icone { width: 2.25rem; height: 2.25rem; padding: 0; justify-content: center; }
+
+/* hero */
+.lp-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--e-7); align-items: center; padding: var(--e-9) 0 var(--e-8); }
+.lp-hero h1 { font-size: var(--t-3xl); font-weight: 400; line-height: 1.02; letter-spacing: -0.02em; max-width: 12ch; }
+.lp-hero h1::after { content: ""; display: block; width: 4rem; margin-top: var(--e-5); border-top: 2px solid var(--ouro); }
+.lp-lead { margin-top: var(--e-5); max-width: 34ch; font-size: var(--t-lg); line-height: 1.5; color: var(--texto-2); }
+.lp-botoes { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-6); }
+
+/* moldura sóbria para as capturas */
+.lp-moldura { margin: 0; }
+.lp-moldura-tela { border: 1px solid var(--linha-forte); border-radius: var(--raio); padding: 0.35rem; background: var(--painel); }
+.lp-moldura img { display: block; width: 100%; height: auto; border-radius: 1px; background: var(--painel-2); aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+.lp-moldura figcaption { margin-top: var(--e-2); font-size: var(--t-sm); color: var(--mudo); }
+.lp-moldura-larga { max-width: 56rem; }
+
+/* seções */
+.lp-secao { padding: var(--e-8) 0; border-top: var(--filete); display: grid; gap: var(--e-6); }
+.lp-secao-cab { display: grid; gap: var(--e-2); }
+.lp-secao-cab h2 { font-size: var(--t-2xl); font-weight: 400; }
+.lp-secao-cab p { color: var(--mudo); font-size: var(--t-sm); max-width: var(--largura-leitura); }
+.lp-capturas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-5); }
+
+/* passos */
+.lp-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-6); }
+.lp-passos li { display: grid; gap: var(--e-3); align-content: start; padding-top: var(--e-4); border-top: 1px solid var(--linha-forte); }
+.lp-passo-num { font-family: var(--fonte-titulo); font-size: var(--t-3xl); line-height: 1; color: var(--ouro); font-weight: 400; }
+.lp-passos h3 { font-size: var(--t-xl); margin-bottom: var(--e-2); }
+.lp-passos p { color: var(--texto-2); max-width: 38ch; }
+
+/* o que tem por baixo */
+.lp-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-6); }
+.lp-numeros .metrica .valor { font-size: var(--t-numero); color: var(--ouro); }
+.lp-lista { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--e-7); }
+.lp-lista > div { padding: var(--e-4) 0; border-top: 1px solid var(--linha); }
+.lp-lista dt { font-family: var(--fonte-titulo); font-size: var(--t-lg); margin-bottom: var(--e-1); }
+.lp-lista dd { margin: 0; color: var(--texto-2); max-width: 46ch; }
+
+/* decisões */
+.lp-decisoes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-6) var(--e-7); }
+.lp-decisoes li { padding-top: var(--e-3); border-top: 1px solid var(--linha-forte); }
+.lp-decisoes h3 { font-size: var(--t-lg); margin-bottom: var(--e-2); }
+.lp-decisoes p { color: var(--texto-2); max-width: 52ch; }
+
+/* rodapé */
+.lp-rodape { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--e-5); flex-wrap: wrap; margin-top: var(--e-7); padding: var(--e-6) 0 var(--e-8); border-top: var(--filete); }
+.lp-rodape-nome { font-family: var(--fonte-titulo); font-size: var(--t-xl); }
+.lp-rodape-links { display: flex; flex-wrap: wrap; gap: var(--e-5); }
+.lp-rodape-links a { display: inline-flex; align-items: center; gap: var(--e-1); }
+
+@media (max-width: 960px) {
+  .lp-hero { grid-template-columns: minmax(0, 1fr); gap: var(--e-6); padding: var(--e-7) 0; }
+  .lp-passos, .lp-capturas { grid-template-columns: minmax(0, 1fr); }
+  .lp-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-lista, .lp-decisoes { grid-template-columns: minmax(0, 1fr); }
+  .lp-nav { display: none; }
+  .lp-secao { padding: var(--e-7) 0; }
+}
+@media (max-width: 480px) {
+  .lp-numeros { grid-template-columns: minmax(0, 1fr); }
+}

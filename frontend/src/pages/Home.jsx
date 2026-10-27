@@ -8,14 +8,14 @@ const PASSOS = [
     titulo: "Cadastre os links",
     texto:
       "Em Links você informa o nome do produto e o endereço do anúncio em cada loja. O sistema entende marca, modelo, armazenamento e variantes (FE, Ultra, +), e usa isso para conferir se a página aberta é mesmo o produto certo.",
-    para: "/links",
+    para: "/app/links",
     acao: "Abrir Links",
   },
   {
     titulo: "Colete os preços",
     texto:
       "Na Magazine Luiza use a Coleta assistida: você aperta Próximo, o Chrome abre o produto e a extensão lê PIX, cartão 1x e tira o print. Nas lojas que aceitam robô, a coleta automática abre o Chrome sozinha.",
-    para: "/assisted",
+    para: "/app/assisted",
     acao: "Coleta assistida",
   },
   {
@@ -29,14 +29,14 @@ const PASSOS = [
     titulo: "Corrija o que falhou",
     texto:
       "Link quebrado? O sistema procura o anúncio novo e só troca sozinho quando tem certeza de que é o mesmo produto. Na dúvida, o link vai para a Revisão, com o print e candidatos para você escolher.",
-    para: "/review",
+    para: "/app/review",
     acao: "Abrir Revisão",
   },
   {
     titulo: "Acompanhe e receba alertas",
     texto:
       "Relatórios, Curvas e Prints mostram o histórico com o preço de cada dia e a prova em imagem. Quando o preço cai, um e-mail chega com o print anexado.",
-    para: "/reports",
+    para: "/app/reports",
     acao: "Abrir Relatórios",
   },
 ];
@@ -93,17 +93,17 @@ const simplificar = (s) => {
 
 function proximasAcoes(saude, totalProdutos) {
   const acoes = [];
-  if (totalProdutos === 0) acoes.push({ texto: "Nenhum produto cadastrado. Comece adicionando links.", para: "/links", acao: "Cadastrar produtos" });
+  if (totalProdutos === 0) acoes.push({ texto: "Nenhum produto cadastrado. Comece adicionando links.", para: "/app/links", acao: "Cadastrar produtos" });
   if (saude?.links_em_revisao > 0)
-    acoes.push({ texto: `${saude.links_em_revisao} link(s) aguardando a sua decisão.`, para: "/review", acao: "Abrir Revisão" });
+    acoes.push({ texto: `${saude.links_em_revisao} link(s) aguardando a sua decisão.`, para: "/app/review", acao: "Abrir Revisão" });
   const ultima = saude?.ultima_execucao;
   const idadeDias = ultima ? (Date.now() - new Date(ultima.iniciada_em).getTime()) / 86400000 : null;
   if (totalProdutos > 0 && (idadeDias == null || idadeDias > 3))
-    acoes.push({ texto: ultima ? `A última coleta foi há ${Math.floor(idadeDias)} dias.` : "Ainda não há nenhuma coleta.", para: "/assisted", acao: "Coletar agora" });
+    acoes.push({ texto: ultima ? `A última coleta foi há ${Math.floor(idadeDias)} dias.` : "Ainda não há nenhuma coleta.", para: "/app/assisted", acao: "Coletar agora" });
   if (saude?.alertas?.falhos > 0)
-    acoes.push({ texto: `${saude.alertas.falhos} alerta(s) de preço não puderam ser enviados por e-mail.`, para: "/alerts", acao: "Conferir e-mail" });
+    acoes.push({ texto: `${saude.alertas.falhos} alerta(s) de preço não puderam ser enviados por e-mail.`, para: "/app/alerts", acao: "Conferir e-mail" });
   const comFalha = saude?.produtos_com_falha_na_ultima_coleta?.length || 0;
-  if (comFalha > 0) acoes.push({ texto: `${comFalha} produto(s) com erro na última coleta.`, para: "/reports", acao: "Ver relatórios" });
+  if (comFalha > 0) acoes.push({ texto: `${comFalha} produto(s) com erro na última coleta.`, para: "/app/reports", acao: "Ver relatórios" });
   return acoes;
 }
 
@@ -175,10 +175,10 @@ export default function Home() {
           preço cai. Tudo roda e fica salvo no seu computador.
         </p>
         <div className="row">
-          <Link className="btn primary" to="/assisted">
+          <Link className="btn primary" to="/app/assisted">
             Começar a coleta assistida
           </Link>
-          <Link className="btn secondary" to="/reports">
+          <Link className="btn secondary" to="/app/reports">
             Ver relatórios
           </Link>
           <a className="btn ghost" href="#como-funciona">
@@ -211,7 +211,7 @@ export default function Home() {
           <div className="metric">
             <span className="muted">Links em revisão</span>
             <strong>{saude?.links_em_revisao ?? "—"}</strong>
-            <Link to="/review">abrir Revisão</Link>
+            <Link to="/app/review">abrir Revisão</Link>
           </div>
           <div className="metric">
             <span className="muted">Alertas enviados</span>

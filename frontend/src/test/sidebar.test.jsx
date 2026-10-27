@@ -8,6 +8,7 @@ import { AuthProvider } from "../auth.jsx";
 import { BotaoSidebar, lerRecolhida, useSidebarRecolhida } from "../sidebar.jsx";
 
 const CHAVE = "searching_sidebar_recolhida";
+afterEach(() => window.history.pushState({}, "", "/"));
 
 function Exemplo() {
   const [recolhida, alternar] = useSidebarRecolhida();
@@ -92,6 +93,7 @@ describe("Menu lateral no App", () => {
       "GET /api/auth/eu": { modo: "local", usuario: { id: null, email: "local", nome: "Uso local", papel: "admin" }, csrf: null, atribuidos: null },
       "GET /api/revisoes": [],
     });
+    window.history.pushState({}, "", "/app");
     const u = userEvent.setup();
     render(<AuthProvider><App /></AuthProvider>);
     expect(await screen.findByRole("navigation", { name: "Menu principal" })).toBeVisible();

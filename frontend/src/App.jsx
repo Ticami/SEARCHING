@@ -1,21 +1,25 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter as Router, Routes, Route, NavLink } from "react-router-dom";
+import { BrowserRouter as Router, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Reports from "./pages/Reports";
 import Links from "./pages/Links";
+import LinkHistory from "./pages/LinkHistory";
 import Prints from "./pages/Prints";
-import Curves from "./pages/Curves"; // nova rota
+import Curves from "./pages/Curves";
 import Review from "./pages/Review";
 import Alerts from "./pages/Alerts";
 import Assisted from "./pages/Assisted";
-import LinkHistory from "./pages/LinkHistory";
+import Landing from "./pages/Landing";
 import { Conta, Login, Usuarios, useAuth } from "./auth.jsx";
 import { BotaoSidebar, useSidebarRecolhida } from "./sidebar.jsx";
 import { BotaoTema } from "./tema.jsx";
 import Icone from "./ui/Icone.jsx";
 import "./styles/global.css";
 
-// Item do menu: o ícone só aparece com a barra recolhida (o texto continua lido por leitores de tela e vira dica ao passar o mouse).
+// Os caminhos antigos (/reports, /curves...) continuam funcionando: redirecionam para /app/...
+const CAMINHOS_ANTIGOS = ["reports", "curves", "prints", "links", "links/historico", "review", "alerts", "assisted", "conta", "usuarios"];
+
+// Item do menu: o ícone aparece sempre; com a barra recolhida o texto vira só nome acessível e dica ao passar o mouse.
 function Item({ to, end, icone, selo, children, ...resto }) {
   const texto = typeof children === "string" ? children : Array.isArray(children) ? children.join("") : "";
   return (
@@ -27,7 +31,7 @@ function Item({ to, end, icone, selo, children, ...resto }) {
   );
 }
 
-export default function App() {
+function Aplicativo() {
   const { carregando, usuario, modo, pode, sair, precisa2fa } = useAuth();
   const [pendentes, setPendentes] = useState(0);
   const [recolhida, alternarSidebar] = useSidebarRecolhida();
@@ -62,58 +66,79 @@ export default function App() {
   if (precisa2fa) return <div className="layout"><main className="content"><Conta /></main></div>;
 
   return (
+    <div className={`layout${recolhida ? " sidebar-recolhida" : ""}`}>
+      <aside className="sidebar">
+        <div className="sidebar-header">
+          <NavLink to="/" className="marca" aria-label="SEARCHING, página inicial do projeto" title="Página inicial do projeto">
+            <span className="logo">SEARCHING</span>
+          </NavLink>
+          <BotaoSidebar recolhida={recolhida} onAlternar={alternarSidebar} controla="menu-principal" />
+        </div>
+
+        <nav id="menu-principal" aria-label="Menu principal">
+          <p className="nav-grupo" aria-hidden="true">Monitoramento</p>
+          <Item to="/app" end icone="inicio">Início</Item>
+          <Item to="/app/reports" icone="relatorios">Relatórios</Item>
+          <Item to="/app/curves" icone="curvas">Curvas</Item>
+          <Item to="/app/prints" icone="prints">Prints</Item>
+
+          <p className="nav-grupo" aria-hidden="true">Operação</p>
+          <Item to="/app/links" icone="links">Links</Item>
+          {pode("coletor") && <Item to="/app/assisted" icone="assistida">Coleta assistida</Item>}
+          <Item to="/app/review" icone="revisao" selo={pendentes}>
+            Revisão{pendentes > 0 ? ` (${pendentes})` : ""}
+          </Item>
+          <Item to="/app/alerts" icone="alertas">Alertas</Item>
+
+          {modo === "hospedado" && <p className="nav-grupo" aria-hidden="true">Conta</p>}
+          {modo === "hospedado" && <Item to="/app/conta" icone="usuario">Minha conta</Item>}
+          {modo === "hospedado" && pode("admin") && <Item to="/app/usuarios" icone="usuarios">Usuários</Item>}
+          {modo === "hospedado" && (
+            <button type="button" onClick={sair} title={`Sair (${usuario.papel})`}>
+              <span className="nav-icone"><Icone nome="sair" /></span>
+              <span className="nav-texto">Sair ({usuario.papel})</span>
+            </button>
+          )}
+        </nav>
+
+        <footer className="sidebar-rodape">
+          <BotaoTema />
+        </footer>
+      </aside>
+
+      <main className="content" id="conteudo-principal">
+        <Routes>
+          <Route index element={<Home />} />
+          <Route path="reports" element={<Reports />} />
+          <Route path="curves" element={<Curves />} />
+          <Route path="prints" element={<Prints />} />
+          <Route path="links" element={<Links />} />
+          <Route path="links/historico" element={<LinkHistory />} />
+          <Route path="review" element={<Review />} />
+          <Route path="alerts" element={<Alerts />} />
+          <Route path="assisted" element={pode("coletor") ? <Assisted /> : <Home />} />
+          <Route path="conta" element={<Conta />} />
+          <Route path="usuarios" element={pode("admin") ? <Usuarios /> : <Home />} />
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Routes>
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
     <Router>
-      <div className={`layout${recolhida ? " sidebar-recolhida" : ""}`}>
-        <aside className="sidebar">
-          <div className="sidebar-header">
-            <h2 className="logo">SEARCHING</h2>
-            <BotaoSidebar recolhida={recolhida} onAlternar={alternarSidebar} controla="menu-principal" />
-          </div>
-
-          <nav id="menu-principal" aria-label="Menu principal">
-            <Item to="/" end icone="inicio">Início</Item>
-            <Item to="/reports" icone="relatorios">Relatórios</Item>
-            <Item to="/curves" icone="curvas">Curvas</Item>
-            <Item to="/prints" icone="prints">Prints</Item>
-            <Item to="/links" icone="links">Links</Item>
-            {pode("coletor") && <Item to="/assisted" icone="assistida">Coleta assistida</Item>}
-            <Item to="/alerts" icone="alertas">Alertas</Item>
-            <Item to="/review" icone="revisao" selo={pendentes}>
-              Revisão{pendentes > 0 ? ` (${pendentes})` : ""}
-            </Item>
-
-            {modo === "hospedado" && <Item to="/conta" icone="usuario">Minha conta</Item>}
-            {modo === "hospedado" && pode("admin") && <Item to="/usuarios" icone="usuarios">Usuários</Item>}
-            {modo === "hospedado" && (
-              <button className="btn ghost" onClick={sair} title={`Sair (${usuario.papel})`}>
-                <span className="nav-icone"><Icone nome="sair" /></span>
-                <span className="nav-texto">Sair ({usuario.papel})</span>
-              </button>
-            )}
-          </nav>
-
-          <footer className="sidebar-rodape">
-            <BotaoTema />
-            <small>Mateus Ticami</small>
-          </footer>
-        </aside>
-
-        <main className="content">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/reports" element={<Reports />} />
-            <Route path="/curves" element={<Curves />} />
-            <Route path="/prints" element={<Prints />} />
-            <Route path="/links" element={<Links />} />
-            <Route path="/links/historico" element={<LinkHistory />} />
-            <Route path="/review" element={<Review />} />
-            <Route path="/alerts" element={<Alerts />} />
-            <Route path="/assisted" element={pode("coletor") ? <Assisted /> : <Home />} />
-            <Route path="/conta" element={<Conta />} />
-            <Route path="/usuarios" element={pode("admin") ? <Usuarios /> : <Home />} />
-          </Routes>
-        </main>
-      </div>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/app/*" element={<Aplicativo />} />
+        {/* link de redefinição de senha enviado por e-mail (modo hospedado) */}
+        <Route path="/redefinir" element={<Login />} />
+        {CAMINHOS_ANTIGOS.map((c) => (
+          <Route key={c} path={`/${c}`} element={<Navigate to={`/app/${c}`} replace />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Router>
   );
 }

@@ -45,7 +45,7 @@ export default function LinkHistory() {
             <p>Toda troca de endereço de um produto, manual ou feita sozinha pela recuperação de links, com a possibilidade de voltar atrás.</p>
           </div>
           <div className="toolbar">
-            <Link className="btn secondary" to="/links">Voltar para Links</Link>
+            <Link className="btn secondary" to="/app/links">Voltar para Links</Link>
           </div>
         </div>
         {msg && <p className="status mt-2" role="status">{msg}</p>}
