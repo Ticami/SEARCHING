@@ -98,7 +98,7 @@
 .secao + .secao { padding-top: var(--e-6); border-top: var(--borda); }
 
 /* números como protagonistas */
-.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); gap: var(--e-6); }
+.metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: var(--e-6); }
 .metrica { display: grid; gap: var(--e-1); align-content: start; padding-top: var(--e-3); border-top: var(--filete); }
 .metrica .rotulo { font-size: var(--t-sm); color: var(--mudo); }
 .metrica .valor { font-family: var(--fonte-titulo); font-size: var(--t-2xl); font-weight: 400; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }

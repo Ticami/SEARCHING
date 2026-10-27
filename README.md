@@ -30,17 +30,23 @@ O SEARCHING resolve a coleta e, principalmente, a **confiabilidade**:
 
 ## Capturas de tela
 
-| Início (como funciona, resumo e próximas ações) | Curvas de preço |
+Dados fictícios (modo demonstração). O visual é editorial e sóbrio: preto e dourado como identidade, com tema claro opcional (botão no menu; segue a preferência do sistema na primeira visita).
+
+![Página inicial](docs/landing.png)
+
+| Início, tema escuro | Início, tema claro |
 |---|---|
-| ![Início](docs/home.png) | ![Curvas](docs/curvas.png) |
+| ![Início escuro](docs/inicio.png) | ![Início claro](docs/inicio-claro.png) |
 
-**Revisão de links** (links que não puderam ser corrigidos com segurança, com o print da falha e candidatos):
-
-![Revisão de links](docs/revisao.png)
+| Curvas de preço | Revisão de links |
+|---|---|
+| ![Curvas](docs/curvas.png) | ![Revisão de links](docs/revisao.png) |
 
 **Coleta assistida** (o resultado preenche sozinho enquanto você aperta Próximo; a imagem vem do teste ponta a ponta, com uma loja simulada):
 
 ![Coleta assistida](docs/assistida.png)
+
+Para refazer as imagens: `cd backend && python ..\scripts\gerar_docs.py` (e `..\scripts\gerar_numeros.py` para os números da página inicial).
 
 ## Como funciona
 
@@ -82,7 +88,7 @@ backend/searching/
   auth/          contas, sessões, tokens, 2FA, limite de requisições e a política de acesso de cada rota (politicas.py)
   web/           as rotas da API, um blueprint por assunto: conta, links/revisões, relatórios, alertas, coleta assistida, sistema
 backend/server.py   monta o app (configuração, proteções, blueprints) e inicia o servidor
-backend/tests/      mais de 200 testes (pytest), com páginas HTML salvas como fixtures
+backend/tests/      mais de 300 testes (pytest), com páginas HTML salvas como fixtures
 frontend/           React + Vite
 extensao/           extensão do Chrome da coleta assistida (Manifest V3)
 scripts/            demonstração, teste ponta a ponta e geração das imagens deste README
@@ -96,7 +102,7 @@ Requisitos: **Python 3.11+**, **Node.js 18+** e **Google Chrome**.
 iniciar_searching.bat
 ```
 
-A tela **Início** explica como o sistema funciona, mostra o resumo dos últimos 7 dias e sugere o que fazer agora. O script cria o ambiente virtual do backend, instala as dependências, sobe o servidor Flask e o frontend e abre http://localhost:5173. Cadastre os produtos na tela **Links**. Se você vem da versão antiga (com `links.csv` e `historico.csv`), `python -m searching.db.migracao_csv` (executado a partir de `backend/`) importa tudo, e a primeira coleta faz o mesmo quando o banco ainda está vazio. A importação é idempotente.
+O endereço raiz (`/`) é uma página de apresentação do projeto (pública, também no modo hospedado); **Abrir o aplicativo** leva ao app em `/app`, cuja tela **Início** mostra o resumo dos últimos 7 dias e sugere o que fazer agora (os caminhos antigos, como `/reports`, redirecionam). O script cria o ambiente virtual do backend, instala as dependências, sobe o servidor Flask e o frontend e abre http://localhost:5173. Cadastre os produtos na tela **Links**. Se você vem da versão antiga (com `links.csv` e `historico.csv`), `python -m searching.db.migracao_csv` (executado a partir de `backend/`) importa tudo, e a primeira coleta faz o mesmo quando o banco ainda está vazio. A importação é idempotente.
 
 ### Coleta pela linha de comando
 

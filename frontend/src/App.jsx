@@ -67,6 +67,7 @@ function Aplicativo() {
 
   return (
     <div className={`layout${recolhida ? " sidebar-recolhida" : ""}`}>
+      <a className="pular" href="#conteudo-principal">Pular para o conteúdo</a>
       <aside className="sidebar">
         <div className="sidebar-header">
           <NavLink to="/" className="marca" aria-label="SEARCHING, página inicial do projeto" title="Página inicial do projeto">

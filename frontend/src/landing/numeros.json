@@ -1,14 +1,14 @@
 {
   "gerado_em": "2026-10-27",
   "testes_backend": 323,
-  "testes_interface": 55,
+  "testes_interface": 69,
   "roteiros_e2e": 2,
   "rotas_da_api": 65,
   "rotas_com_politica": 67,
   "tabelas": 17,
   "papeis": 3,
   "linhas_python": 4817,
-  "linhas_interface": 3645,
+  "linhas_interface": 3738,
   "extensao_versao": "2.1.1",
   "extensao_permissoes": 4
 }
