@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from "react";
+import Icone from "./ui/Icone.jsx";
 
 const CHAVE = "searching_sidebar_recolhida";
 
@@ -46,7 +47,7 @@ export function BotaoSidebar({ recolhida, onAlternar, controla }) {
       aria-label={recolhida ? "Expandir o menu lateral" : "Recolher o menu lateral"}
       title={recolhida ? "Expandir o menu" : "Recolher o menu"}
     >
-      <span aria-hidden="true">{recolhida ? "»" : "«"}</span>
+      <Icone nome={recolhida ? "expandir" : "recolher"} />
     </button>
   );
 }

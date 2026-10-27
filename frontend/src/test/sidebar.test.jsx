@@ -101,7 +101,8 @@ describe("Menu lateral no App", () => {
     const nav = screen.getByRole("navigation", { name: "Menu principal" });
     expect(screen.getByRole("link", { name: "Relatórios" })).toHaveAttribute("title", "Relatórios");
     expect(nav.querySelectorAll(".nav-icone").length).toBeGreaterThanOrEqual(7);
-    expect(nav.querySelector(".nav-icone")).toHaveAttribute("aria-hidden", "true");
+    expect(nav.querySelector(".nav-icone svg")).toHaveAttribute("aria-hidden", "true"); // ícone decorativo (SVG)
+    expect(document.body.textContent).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u); // sem emojis como ícones
     await u.click(screen.getByRole("button", { name: "Expandir o menu lateral" }));
     expect(document.querySelector(".layout")).not.toHaveClass("sidebar-recolhida");
     expect(screen.getByRole("link", { name: "Relatórios" })).toBeVisible();

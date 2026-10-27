@@ -11,6 +11,8 @@ import Assisted from "./pages/Assisted";
 import LinkHistory from "./pages/LinkHistory";
 import { Conta, Login, Usuarios, useAuth } from "./auth.jsx";
 import { BotaoSidebar, useSidebarRecolhida } from "./sidebar.jsx";
+import { BotaoTema } from "./tema.jsx";
+import Icone from "./ui/Icone.jsx";
 import "./styles/global.css";
 
 // Item do menu: o ícone só aparece com a barra recolhida (o texto continua lido por leitores de tela e vira dica ao passar o mouse).
@@ -18,7 +20,7 @@ function Item({ to, end, icone, selo, children, ...resto }) {
   const texto = typeof children === "string" ? children : Array.isArray(children) ? children.join("") : "";
   return (
     <NavLink to={to} end={end} title={texto} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} {...resto}>
-      <span className="nav-icone" aria-hidden="true">{icone}</span>
+      <span className="nav-icone"><Icone nome={icone} /></span>
       <span className="nav-texto">{children}</span>
       {selo > 0 && <span className="nav-selo" aria-hidden="true">{selo}</span>}
     </NavLink>
@@ -65,33 +67,35 @@ export default function App() {
         <aside className="sidebar">
           <div className="sidebar-header">
             <h2 className="logo">SEARCHING</h2>
-            <span className="chip chip-active sidebar-versao" style={{ padding: "6px 10px", fontSize: 12 }}>v1.2.0</span>
             <BotaoSidebar recolhida={recolhida} onAlternar={alternarSidebar} controla="menu-principal" />
           </div>
 
           <nav id="menu-principal" aria-label="Menu principal">
-            <Item to="/" end icone="🏠">Início</Item>
-            <Item to="/reports" icone="📊">Relatórios</Item>
-            <Item to="/curves" icone="📈">Curvas</Item>
-            <Item to="/prints" icone="🖼️">Prints</Item>
-            <Item to="/links" icone="🔗">Links</Item>
-            {pode("coletor") && <Item to="/assisted" icone="🧭">Coleta assistida</Item>}
-            <Item to="/alerts" icone="🔔">Alertas</Item>
-            <Item to="/review" icone="✅" selo={pendentes}>
+            <Item to="/" end icone="inicio">Início</Item>
+            <Item to="/reports" icone="relatorios">Relatórios</Item>
+            <Item to="/curves" icone="curvas">Curvas</Item>
+            <Item to="/prints" icone="prints">Prints</Item>
+            <Item to="/links" icone="links">Links</Item>
+            {pode("coletor") && <Item to="/assisted" icone="assistida">Coleta assistida</Item>}
+            <Item to="/alerts" icone="alertas">Alertas</Item>
+            <Item to="/review" icone="revisao" selo={pendentes}>
               Revisão{pendentes > 0 ? ` (${pendentes})` : ""}
             </Item>
 
-            {modo === "hospedado" && <Item to="/conta" icone="👤">Minha conta</Item>}
-            {modo === "hospedado" && pode("admin") && <Item to="/usuarios" icone="👥">Usuários</Item>}
+            {modo === "hospedado" && <Item to="/conta" icone="usuario">Minha conta</Item>}
+            {modo === "hospedado" && pode("admin") && <Item to="/usuarios" icone="usuarios">Usuários</Item>}
             {modo === "hospedado" && (
               <button className="btn ghost" onClick={sair} title={`Sair (${usuario.papel})`}>
-                <span className="nav-icone" aria-hidden="true">🚪</span>
+                <span className="nav-icone"><Icone nome="sair" /></span>
                 <span className="nav-texto">Sair ({usuario.papel})</span>
               </button>
             )}
           </nav>
 
-          <footer className="sidebar-rodape">by Mateus Ticami</footer>
+          <footer className="sidebar-rodape">
+            <BotaoTema />
+            <small>Mateus Ticami</small>
+          </footer>
         </aside>
 
         <main className="content">

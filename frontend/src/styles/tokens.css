@@ -1,0 +1,77 @@
+/* Tokens do SEARCHING: única fonte de cor, tipografia, espaçamento e forma. Dois temas: escuro (marca) e claro (papel).
+   O tema vem do atributo data-tema em <html> (aplicado por /tema-init.js antes do primeiro desenho, sem "flash").
+   Os pares de cor usados em texto são conferidos por scripts/verificar_contraste.py (WCAG AA). */
+
+:root,
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --fundo: #100f0d;          /* preto levemente quente, nunca #000 */
+  --painel: #171512;
+  --painel-2: #1f1c17;
+  --linha: #2e2a23;
+  --linha-forte: #4a4235;
+  --borda-campo: #8c826c;    /* borda de campos e botões (>= 3:1) */
+  --texto: #ece6da;          /* off-white */
+  --texto-2: #b9b1a1;
+  --mudo: #9a917f;
+  --ouro: #c9a55e;           /* dourado envelhecido: único destaque */
+  --ouro-forte: #ddbb77;
+  --ouro-linha: #7a6334;     /* só filetes e detalhes (não é cor de texto) */
+  --sobre-ouro: #17130b;     /* texto sobre fundo dourado */
+  --perigo: #e48f80;
+  --ok: #9cc7a3;
+  --foco: #ddbb77;
+  --veu: rgba(8, 7, 6, 0.82);
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --fundo: #f5f1e8;          /* papel */
+  --painel: #fbf8f1;
+  --painel-2: #ece6d8;
+  --linha: #d8d0be;
+  --linha-forte: #b3a88f;
+  --borda-campo: #857a63;
+  --texto: #1b1915;
+  --texto-2: #4b4639;
+  --mudo: #675f4e;
+  --ouro: #7d5f14;          /* dourado mais escuro para texto pequeno */
+  --ouro-forte: #60480b;
+  --ouro-linha: #b5923f;
+  --sobre-ouro: #fbf8f1;
+  --perigo: #a03526;
+  --ok: #356a3e;
+  --foco: #60480b;
+  --veu: rgba(245, 241, 232, 0.86);
+}
+
+:root {
+  /* tipografia */
+  --fonte-titulo: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --fonte-corpo: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fonte-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.5rem;
+  --t-2xl: 2.125rem;
+  --t-3xl: clamp(2.5rem, 6vw, 4.25rem);
+  --t-numero: clamp(2.75rem, 5vw, 4rem);
+  /* espaçamento (escala de 4 px) */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+  --e-8: 4.5rem;
+  --e-9: 7rem;
+  /* forma */
+  --raio: 3px;
+  --borda: 1px solid var(--linha);
+  --filete: 1px solid var(--ouro-linha);
+  --largura-leitura: 66ch;
+  --largura-pagina: 76rem;
+}
