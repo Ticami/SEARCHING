@@ -109,5 +109,7 @@ extensão, retenção de prints), validações (Docker, PostgreSQL real, página
 
 ## Pendências do usuário
 
+- **Enviar o LinkedIn e o portfólio** (a fazer depois): preencher `LINKEDIN` e `PORTFOLIO` em `frontend/src/landing/conteudo.js`. Vazios, os links não aparecem no rodapé da landing (nada de endereço inventado).
+
 - Extensão do Chrome: **já carregada pelo usuário** (pasta `extensao`). Falta testar a coleta assistida na Magalu real e relatar o que aparecer (cartão 1x vazio, preço não encontrado etc.).
 - Reiniciar o programa (`iniciar_searching.bat`) para usar a versão nova (a tela e o servidor antigos não têm a coleta assistida).
