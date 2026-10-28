@@ -203,7 +203,7 @@ export default function Curves() {
               <ResponsiveContainer>
                 <LineChart data={dataChart} margin={{ top: 16, right: 64, left: 8, bottom: 8 }}>
                   <CartesianGrid vertical={false} {...ESTILO_GRADE} />
-                  <XAxis dataKey="dataLabel" {...ESTILO_EIXO} />
+                  <XAxis dataKey="dataLabel" interval="preserveStartEnd" minTickGap={16} {...ESTILO_EIXO} />
                   <YAxis {...ESTILO_EIXO} width={56} domain={[(min) => Math.floor(min * 0.97), (max) => Math.ceil(max * 1.03)]} />
                   <Tooltip
                     contentStyle={ESTILO_TOOLTIP.conteudo}

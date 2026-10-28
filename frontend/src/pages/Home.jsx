@@ -215,7 +215,7 @@ export default function Home() {
               <ResponsiveContainer>
                 <BarChart data={porDia} margin={{ top: 8, right: 8, left: -16, bottom: 0 }} barCategoryGap="28%">
                   <CartesianGrid vertical={false} {...ESTILO_GRADE} />
-                  <XAxis dataKey="rotulo" {...ESTILO_EIXO} />
+                  <XAxis dataKey="rotulo" interval="preserveStartEnd" minTickGap={16} {...ESTILO_EIXO} />
                   <YAxis allowDecimals={false} {...ESTILO_EIXO} />
                   <Tooltip contentStyle={ESTILO_TOOLTIP.conteudo} labelStyle={ESTILO_TOOLTIP.rotulo} cursor={{ fill: "var(--painel-2)" }}
                     formatter={(v, nome) => [v, nome === "ok" ? "leituras OK" : "com falha"]} />

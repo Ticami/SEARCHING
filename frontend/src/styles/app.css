@@ -147,7 +147,7 @@ details.recolhivel > summary:hover { color: var(--ouro-forte); text-decoration: 
 .revisao { display: grid; gap: var(--e-5); padding-top: var(--e-5); border-top: var(--filete); }
 .revisao h2 { font-size: var(--t-xl); }
 .candidato { padding: var(--e-3) 0; border-top: 1px solid var(--linha); }
-.print-revisao { display: block; max-width: 100%; border: var(--borda); border-radius: var(--raio); }
+.print-revisao { display: block; max-width: 100%; height: auto; border: var(--borda); border-radius: var(--raio); }
 .grafico-alto { height: 26rem; }
 
 /* coleta assistida */
@@ -175,6 +175,11 @@ details.recolhivel > summary:hover { color: var(--ouro-forte); text-decoration: 
 .barra-acoes {
   position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: var(--e-3); flex-wrap: wrap; margin-top: auto;
   padding: var(--e-3) 0; background: var(--fundo); border-top: var(--filete);
+  padding-bottom: calc(var(--e-3) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 560px) {
+  .barra-acoes { gap: var(--e-2); }
+  .barra-acoes .btn { flex: 1 1 8rem; justify-content: center; }
 }
 
 /* entrar */

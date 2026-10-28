@@ -193,6 +193,13 @@ th.num { text-align: right; }
 .option-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--e-2); max-height: 11rem; overflow: auto; }
 .kbd { padding: 0 0.4em; border: 1px solid var(--linha-forte); border-bottom-width: 2px; border-radius: var(--raio); }
 
+@media (max-width: 560px) {
+  /* o filtro vira uma folha na base da tela, com margem dos lados, para não sair do viewport */
+  .filter-menu {
+    position: fixed; top: auto; left: var(--e-3); right: var(--e-3); bottom: var(--e-3); min-width: 0;
+    max-height: 70vh; overflow: auto; overscroll-behavior: contain; margin-top: 0;
+  }
+}
 @media (max-width: 860px) {
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
 }

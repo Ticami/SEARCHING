@@ -432,11 +432,12 @@ export default function Reports() {
           <tbody>
             {filtrados.map((item, i) => {
               const erro = isErroBusca(item);
-              const editando = editingIndex === i;
+              const chave = item.ID ?? `i${i}`; // chave estável: a linha em edição não troca quando o filtro muda
+              const editando = editingIndex === chave;
               const nomeMostrar = erro ? item.NOME || item.MODELO : item.MODELO || item.NOME;
               const creditoValor = normMoney(item.CARTAO_DE_CREDITO || item.CREDITO || item.PARCELADO);
               return (
-                <tr key={i}>
+                <tr key={chave}>
                   {cols.DATA && <td className="num" style={{ textAlign: "left" }}>{formatDateBR(item.DATA)}</td>}
                   {cols.MODELO && <td>{nomeMostrar}</td>}
                   {cols.LOJA && (
@@ -476,7 +477,7 @@ export default function Reports() {
                       ) : erro ? (
                         <div className="row" style={{ justifyContent: "flex-end", gap: 8 }}>
                           <span className="mudo">Erro</span>
-                          <button className="btn" onClick={() => abrirEdicao(i, item)}>
+                          <button className="btn" onClick={() => abrirEdicao(chave, item)}>
                             Editar link
                           </button>
                         </div>

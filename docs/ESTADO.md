@@ -46,6 +46,12 @@ relatórios. Dados 100% locais.
 | Multiusuário, Fases 2 e 3 (no mesmo commit): extensão v2 (página de opções, servidor fixado em HTTPS, token por usuário, `autorizar` no servidor), intervalo de 3 s e limite por loja impostos pelo servidor, pausa após 2 BLOQUEIOS, atribuição de produtos, "em coleta por fulano", captura registrada em nome de quem coletou, token de leitura (BI), e2e `--hospedado` (escrito, **não executado**) | `c22aaa4` |
 | Multiusuário, Fase 4: PostgreSQL opcional (`SEARCHING_DATABASE_URL`), `searching.operacao` (backup, restauração, migrar-banco), logs JSON com request id, `Dockerfile`/`docker-compose.yml`/Caddy (**não construídos**), `docs/IMPLANTACAO.md` | commit seguinte a `c22aaa4` |
 
+| Auditoria de interface (Web Interface Guidelines), sem mudar o visual: estados de erro/vazio/carregando, `res.ok` em todas as telas | `42200b1` |
+| Auditoria, formulários e acessibilidade: foco preso nos diálogos, forms com Enter e erro ao lado do campo, confirmações em Usuários, copiar segredo, demonstração com botão Reproduzir/Pausar | `0240d4b` |
+| Auditoria, celular: eixos dos gráficos, filtro como folha, barra de ações com área segura, linhas de Relatórios com chave estável | commit seguinte |
+
+**Adiado da auditoria (não feito de propósito):** botões de ação em Links empilhados abaixo de 480 px; alvos de toque de 44 px; polimento (reticências "…", `Intl.PluralRules` no lugar de "(s)", debounce do recorte em Assistida). Fora do escopo aprovado: título da página por rota e foco ao trocar de rota, `theme-color`, `touch-action`, rótulo do botão de tema.
+
 ## Em andamento
 
 **Redesign do front-end** ("editorial e sóbrio": preto e dourado, tema escuro padrão + claro; sem mudar funcionalidade, API nem backend).
