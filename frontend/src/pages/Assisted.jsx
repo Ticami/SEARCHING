@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth.jsx";
 import Selo, { rotuloDoStatus, variantePorStatus } from "../ui/Selo.jsx";
 import { CabecalhoPagina, Secao } from "../ui/Pagina.jsx";
+import { plural } from "../ui/plural.js";
 
 const INTERVALO_MS = 3000; // a extensão também impõe este intervalo mínimo entre páginas
 
@@ -251,11 +252,15 @@ export default function Assisted() {
     return () => window.removeEventListener("keydown", onKey);
   }, [proximo]);
 
+  const timerRecorte = useRef(null);
+  useEffect(() => () => clearTimeout(timerRecorte.current), []);
   const salvarRecorte = (valor) => {
     const n = Math.max(0, Math.min(400, Number(valor) || 0));
     setRecorte(n);
     localStorage.setItem("assistida_recorte", String(n));
-    if (ext.estado === "ok") enviarExt("configurar", { recorteTopoPx: n });
+    // digitar "120" passa por 1, 12, 120: só o valor em que a pessoa parou vai para a extensão
+    clearTimeout(timerRecorte.current);
+    if (ext.estado === "ok") timerRecorte.current = setTimeout(() => enviarExt("configurar", { recorteTopoPx: n }), 400);
   };
 
   // ---------- tela ----------
@@ -274,7 +279,7 @@ export default function Assisted() {
         <div role="alert" className="aviso-fixo">
           <div className="row" style={{ justifyContent: "space-between" }}>
             <strong>
-              {erros.length} produto(s) com erro: {mostrarErros ? "ocultar" : "ver / refazer"}
+              {plural(erros.length, "produto", "produtos")} com erro: {mostrarErros ? "ocultar" : "ver / refazer"}
             </strong>
             <button data-testid="alternar-erros" className="btn" aria-expanded={mostrarErros} onClick={() => setMostrarErros((v) => !v)}>
               {mostrarErros ? "Ocultar" : "Ver erros"}
@@ -344,7 +349,7 @@ export default function Assisted() {
         <Secao titulo="Execução encerrada">
           <p className="valor-resumo num-serif">{resumo.ok} de {resumo.total} com sucesso</p>
           <p className="note">
-            {resumo.falhas} com falha · {resumo.pulados} pulado(s) · {resumo.em_revisao} aguardando revisão · {resumo.alertas} alerta(s) de preço.
+            {resumo.falhas} com falha · {plural(resumo.pulados, "pulado", "pulados")} · {resumo.em_revisao} aguardando revisão · {plural(resumo.alertas, "alerta", "alertas")} de preço.
             Os dados já estão nos Relatórios, nas Curvas e nos Prints.
           </p>
         </Secao>

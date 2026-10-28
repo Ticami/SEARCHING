@@ -122,7 +122,7 @@ export default function Review() {
                 <input
                   style={{ flex: 1, minWidth: 220 }}
                   aria-label={`Link para ${r.produto.nome}`}
-                  placeholder="https://..."
+                  placeholder="https://…"
                   value={manual[r.id] || ""}
                   onChange={(e) => setManual({ ...manual, [r.id]: e.target.value })}
                 />

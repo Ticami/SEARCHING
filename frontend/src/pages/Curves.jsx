@@ -176,7 +176,7 @@ export default function Curves() {
         </div>
       </section>
 
-      {loading && <p className="note">Carregando histórico...</p>}
+      {loading && <p className="note">Carregando histórico…</p>}
       {erro && <p className="status error" role="alert">{erro}</p>}
 
       {!loading && !erro && !dataChart.length && <p className="note">Nenhum dado encontrado para esse modelo/loja.</p>}

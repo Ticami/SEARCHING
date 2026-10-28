@@ -59,11 +59,11 @@ export function BotaoTema({ comTexto = true, className = "btn-tema" }) {
       className={className}
       onClick={alternar}
       aria-pressed={escuro}
-      aria-label="Tema escuro"
+      aria-label={comTexto ? undefined : "Tema escuro"}
       title={escuro ? "Trocar para o tema claro" : "Trocar para o tema escuro"}
     >
       <span className="nav-icone"><Icone nome={escuro ? "lua" : "sol"} /></span>
-      {comTexto && <span className="nav-texto">{escuro ? "Tema escuro" : "Tema claro"}</span>}
+      {comTexto && <span className="nav-texto">Tema escuro</span>}
     </button>
   );
 }

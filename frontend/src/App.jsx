@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BrowserRouter as Router, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import Home from "./pages/Home";
 import Reports from "./pages/Reports";
@@ -14,6 +14,7 @@ import { Conta, Login, Usuarios, useAuth } from "./auth.jsx";
 import { BotaoSidebar, useSidebarRecolhida } from "./sidebar.jsx";
 import { BotaoTema } from "./tema.jsx";
 import Icone from "./ui/Icone.jsx";
+import { useTituloDaPagina } from "./ui/useTituloDaPagina.js";
 import "./styles/global.css";
 
 // Os caminhos antigos (/reports, /curves...) continuam funcionando: redirecionam para /app/...
@@ -35,6 +36,8 @@ function Aplicativo() {
   const { carregando, usuario, modo, pode, sair, precisa2fa } = useAuth();
   const [pendentes, setPendentes] = useState(0);
   const [recolhida, alternarSidebar] = useSidebarRecolhida();
+  const conteudoRef = useRef(null);
+  useTituloDaPagina(conteudoRef);
 
   // Contador de links aguardando revisão, mostrado no menu.
   useEffect(() => {
@@ -107,7 +110,7 @@ function Aplicativo() {
         </footer>
       </aside>
 
-      <main className="content" id="conteudo-principal">
+      <main className="content" id="conteudo-principal" tabIndex={-1} ref={conteudoRef}>
         <Routes>
           <Route index element={<Home />} />
           <Route path="reports" element={<Reports />} />

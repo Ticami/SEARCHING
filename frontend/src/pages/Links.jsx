@@ -4,6 +4,7 @@ import { useAuth } from "../auth.jsx";
 import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina, Secao, Tabela } from "../ui/Pagina.jsx";
 import { ErroDeCarga } from "../ui/Estado.jsx";
+import { plural } from "../ui/plural.js";
 
 export default function Links() {
   const { pode } = useAuth();
@@ -133,7 +134,7 @@ export default function Links() {
       </section>
 
       {lojas.map((nomeGrupo) => (
-        <Secao key={nomeGrupo} titulo={nomeGrupo} acoes={<span className="muted">{grupos[nomeGrupo].length} link(s)</span>}>
+        <Secao key={nomeGrupo} titulo={nomeGrupo} acoes={<span className="muted">{plural(grupos[nomeGrupo].length, "link", "links")}</span>}>
           <Tabela legenda={`Links de ${nomeGrupo}`}>
             <thead>
               <tr>
@@ -234,7 +235,7 @@ function RowLink({ row, onChanged }) {
           row.LOJA
         )}
       </td>
-      <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+      <td className="acoes-linha" style={{ textAlign: "right", whiteSpace: "nowrap" }}>
         {edit ? (
           <>
             <button className="btn primary" onClick={salvar}>

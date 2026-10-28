@@ -5,6 +5,8 @@
 *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+button, a, input, select, summary, label { touch-action: manipulation; }
+#conteudo-principal:focus { outline: none; }
 html, body, #root { min-height: 100%; }
 
 body {
@@ -219,3 +221,14 @@ th.num { text-align: right; }
 
 .segredo { user-select: all; word-break: break-all; }
 .titulo-menor { font-family: var(--fonte-corpo); font-size: var(--t-md); font-weight: 600; letter-spacing: 0; }
+
+/* telas de toque: alvos de pelo menos 44 px */
+@media (pointer: coarse) {
+  .btn, .icon-btn, .btn-tema, select { min-height: 2.75rem; }
+  .icon-btn { min-width: 2.75rem; }
+  input:not([type="checkbox"]):not([type="radio"]) { min-height: 2.75rem; }
+}
+/* botões de ação de uma linha de tabela ficam um embaixo do outro em telas estreitas */
+@media (max-width: 480px) {
+  td.acoes-linha .btn { display: flex; width: 100%; margin-top: var(--e-1); }
+}

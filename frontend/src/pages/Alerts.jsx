@@ -123,7 +123,7 @@ export default function Alerts() {
     <div className="page">
       <CabecalhoPagina titulo="Alertas de preço" apoio="Um e-mail, com o print da página, quando o preço cai.">
         <button className="btn primary" onClick={testarEmail} disabled={testando || !smtp?.configurado || !pode("admin")}>
-          {testando ? "Enviando..." : "Enviar e-mail de teste"}
+          {testando ? "Enviando…" : "Enviar e-mail de teste"}
         </button>
       </CabecalhoPagina>
       {msg && <p className="status" role="status">{msg}</p>}

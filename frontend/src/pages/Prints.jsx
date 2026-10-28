@@ -4,6 +4,7 @@ import { CabecalhoPagina } from "../ui/Pagina.jsx";
 import Selo from "../ui/Selo.jsx";
 import { ErroDeCarga } from "../ui/Estado.jsx";
 import { useFocoPreso } from "../ui/useFocoPreso.js";
+import { plural } from "../ui/plural.js";
 
 const fmtDia = (iso) => {
   const [y, m, d] = String(iso).split("-");
@@ -148,7 +149,7 @@ export default function Prints() {
         <section className="gallery" aria-label="Galeria de prints">
           <div className="gallery-header">
             <h2>{modo === "data" ? fmtDia(dataSel) : produtos.find((p) => String(p.ID) === String(produtoSel))?.["NOME COMERCIAL"]}</h2>
-            <span className="muted" role="status">{carregando ? "Carregando..." : `${itens.length} print(s)`}</span>
+            <span className="muted" role="status">{carregando ? "Carregando…" : plural(itens.length, "print", "prints")}</span>
           </div>
           {erroGaleria && <ErroDeCarga mensagem={erroGaleria} />}
           {!carregando && !erroGaleria && itens.length === 0 && <p className="note">Nenhum print para esta escolha.</p>}
