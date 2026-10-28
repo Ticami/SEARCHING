@@ -23,6 +23,7 @@ export function instalarFetch() {
     const chave = `${metodo} ${url.split("?")[0]}`;
     let resposta = rotas[chave];
     if (typeof resposta === "function") resposta = resposta(url, { ...init, corpo });
+    resposta = await resposta; // a rota pode devolver uma Promise (para simular uma resposta lenta)
     if (resposta === undefined) resposta = [404, { error: `sem rota simulada: ${chave}` }];
     const [status, json] = Array.isArray(resposta) && typeof resposta[0] === "number" ? resposta : [200, resposta];
     return { ok: status >= 200 && status < 300, status, json: async () => json };

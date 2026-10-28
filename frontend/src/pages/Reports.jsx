@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina } from "../ui/Pagina.jsx";
+import { ErroDeCarga } from "../ui/Estado.jsx";
 
 export default function Reports() {
   const [dados, setDados] = useState([]);
@@ -22,23 +23,30 @@ export default function Reports() {
   const [draftLink, setDraftLink] = useState("");
   const [salvandoLink, setSalvandoLink] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
+  const [carregandoDados, setCarregandoDados] = useState(true);
+  const [erroCarga, setErroCarga] = useState("");
 
   const [filterOpen, setFilterOpen] = useState(null);
   const filterRef = useRef(null);
 
   const carregar = async () => {
+    setCarregandoDados(true);
+    setErroCarga("");
     try {
       const res = await fetch("/api/historico");
-      const json = await res.json();
-      if (!Array.isArray(json)) {
-        console.error("Resposta inesperada de /api/historico:", json);
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !Array.isArray(json)) {
         setDados([]);
+        setErroCarga((json && json.error) || "Não consegui carregar as coletas.");
         return;
       }
       setDados(json.reverse());
     } catch (e) {
       console.error("Erro ao carregar histórico", e);
       setDados([]);
+      setErroCarga("Não consegui falar com o servidor.");
+    } finally {
+      setCarregandoDados(false);
     }
   };
 
@@ -402,7 +410,9 @@ export default function Reports() {
         </div>
       </section>
 
-      <div className="table-container" role="region" aria-label="Tabela de coletas" tabIndex={0}>
+      {erroCarga && <ErroDeCarga mensagem={erroCarga} onTentar={carregar} />}
+
+      <div className="table-container" role="region" aria-label="Tabela de coletas" tabIndex={0} aria-busy={carregandoDados}>
         <table>
           <thead>
             <tr>
@@ -474,10 +484,10 @@ export default function Reports() {
                 </tr>
               );
             })}
-            {filtrados.length === 0 && (
+            {filtrados.length === 0 && !erroCarga && (
               <tr>
                 <td colSpan={nColunas} className="muted">
-                  Nenhum registro encontrado com os filtros atuais.
+                  {carregandoDados ? "Carregando…" : "Nenhum registro encontrado com os filtros atuais."}
                 </td>
               </tr>
             )}

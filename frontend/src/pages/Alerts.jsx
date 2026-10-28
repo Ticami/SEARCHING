@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useAuth } from "../auth.jsx";
 import Selo from "../ui/Selo.jsx";
 import { CabecalhoPagina, Secao, Tabela } from "../ui/Pagina.jsx";
+import { Carregando, ErroDeCarga } from "../ui/Estado.jsx";
 
 const BASES_PRECO = { pix: "PIX", cartao_1x: "Cartão 1x" };
 const BASES_COMPARACAO = {
@@ -32,10 +33,14 @@ export default function Alerts() {
   const [cfg, setCfg] = useState({});
   const [msg, setMsg] = useState("");
   const [testando, setTestando] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarga, setErroCarga] = useState("");
 
   const carregar = async () => {
+    setErroCarga("");
     try {
       const [a, r] = await Promise.all([fetch("/api/alertas"), fetch("/api/alertas/regras")]);
+      if (!a.ok) throw new Error("Não consegui carregar os alertas.");
       const dadosJson = await a.json();
       setDados(dadosJson);
       setCfg(dadosJson.config || {});
@@ -47,7 +52,9 @@ export default function Alerts() {
       const regrasJson = await r.json();
       setRegras(Array.isArray(regrasJson) ? regrasJson : []);
     } catch (e) {
-      setMsg("Não foi possível carregar os alertas.");
+      setErroCarga(e.message || "Não foi possível carregar os alertas.");
+    } finally {
+      setCarregando(false);
     }
   };
 
@@ -108,9 +115,12 @@ export default function Alerts() {
         </button>
       </CabecalhoPagina>
       {msg && <p className="status" role="status">{msg}</p>}
+      {erroCarga && <ErroDeCarga mensagem={erroCarga} onTentar={carregar} />}
 
-      <Secao titulo="E-mail" acoes={<Selo variante={smtp?.configurado ? "ok" : "aviso"}>{smtp?.configurado ? "Configurado" : "Não configurado"}</Selo>}>
-        {smtp?.configurado ? (
+      <Secao titulo="E-mail" acoes={carregando ? <Selo>Carregando…</Selo> : <Selo variante={smtp?.configurado ? "ok" : "aviso"}>{smtp?.configurado ? "Configurado" : "Não configurado"}</Selo>}>
+        {carregando ? (
+          <Carregando />
+        ) : smtp?.configurado ? (
           <p className="note">
             Envia de <strong>{smtp.remetente}</strong> para <strong>{smtp.destinatarios.join(", ")}</strong> via {smtp.servidor}.
           </p>

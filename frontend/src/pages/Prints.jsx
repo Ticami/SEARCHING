@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina } from "../ui/Pagina.jsx";
 import Selo from "../ui/Selo.jsx";
+import { ErroDeCarga } from "../ui/Estado.jsx";
 
 const fmtDia = (iso) => {
   const [y, m, d] = String(iso).split("-");
@@ -20,27 +21,50 @@ export default function Prints() {
   const [itens, setItens] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [modalImg, setModalImg] = useState("");
+  const [carregandoDatas, setCarregandoDatas] = useState(true);
+  const [erroDatas, setErroDatas] = useState("");
+  const [erroGaleria, setErroGaleria] = useState("");
   const fecharRef = useRef(null);
 
-  useEffect(() => {
+  const carregarListas = () => {
+    setCarregandoDatas(true);
+    setErroDatas("");
     fetch("/api/prints-galeria")
-      .then((r) => r.json())
-      .then((j) => setDatas(Array.isArray(j.datas) ? j.datas : []))
-      .catch(() => setDatas([]));
+      .then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Não consegui carregar os prints.");
+        setDatas(Array.isArray(j.datas) ? j.datas : []);
+      })
+      .catch((e) => {
+        setDatas([]);
+        setErroDatas(e.message || "Não consegui falar com o servidor.");
+      })
+      .finally(() => setCarregandoDatas(false));
     fetch("/api/links")
       .then((r) => r.json())
       .then((j) => setProdutos(Array.isArray(j) ? j : []))
       .catch(() => setProdutos([]));
+  };
+
+  useEffect(() => {
+    carregarListas();
   }, []);
 
   const carregar = async (query) => {
     setCarregando(true);
+    setErroGaleria("");
     try {
       const res = await fetch(`/api/prints-galeria?${query}`);
-      const j = await res.json();
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setItens([]);
+        setErroGaleria(j.error || "Não consegui carregar os prints.");
+        return;
+      }
       setItens(Array.isArray(j.itens) ? j.itens : []);
     } catch {
       setItens([]);
+      setErroGaleria("Não consegui falar com o servidor.");
     } finally {
       setCarregando(false);
     }
@@ -94,7 +118,9 @@ export default function Prints() {
 
       {modo === "data" && (
         <div className="folders" role="group" aria-label="Datas com prints">
-          {datas.length === 0 && <p className="note">Nenhuma coleta com print encontrada.</p>}
+          {carregandoDatas && <p className="note" role="status">Carregando…</p>}
+          {erroDatas && <ErroDeCarga mensagem={erroDatas} onTentar={carregarListas} />}
+          {!carregandoDatas && !erroDatas && datas.length === 0 && <p className="note">Nenhuma coleta com print encontrada.</p>}
           {datas.map((d) => (
             <button
               key={d.data}
@@ -127,6 +153,8 @@ export default function Prints() {
             <h2>{modo === "data" ? fmtDia(dataSel) : produtos.find((p) => String(p.ID) === String(produtoSel))?.["NOME COMERCIAL"]}</h2>
             <span className="muted" role="status">{carregando ? "Carregando..." : `${itens.length} print(s)`}</span>
           </div>
+          {erroGaleria && <ErroDeCarga mensagem={erroGaleria} />}
+          {!carregando && !erroGaleria && itens.length === 0 && <p className="note">Nenhum print para esta escolha.</p>}
           <div className="gallery-grid">
             {itens.map((it) => (
               <figure key={it.id} className="thumb">

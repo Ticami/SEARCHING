@@ -76,29 +76,35 @@ export function Login() {
   const [form, setForm] = useState({ email: "", senha: "", codigo: "" });
   const [precisaCodigo, setPrecisaCodigo] = useState(false);
   const [msg, setMsg] = useState("");
-  const [modoTela, setModoTela] = useState("entrar"); // entrar | recuperar | redefinir
+  const [msgErro, setMsgErro] = useState(false);
+  const [modoTela, setModoTela] = useState("entrar"); // entrar | recuperar | redefinir | linkInvalido
   const token = new URLSearchParams(window.location.search).get("token");
 
   useEffect(() => {
-    if (window.location.pathname === "/redefinir" && token) setModoTela("redefinir");
+    if (window.location.pathname === "/redefinir") setModoTela(token ? "redefinir" : "linkInvalido");
   }, [token]);
+
+  const avisar = (texto, erro) => {
+    setMsg(texto || "");
+    setMsgErro(!!erro);
+  };
 
   const entrar = async (e) => {
     e.preventDefault();
     const r = await chamar("/api/auth/login", "POST", form);
     if (r.ok) return recarregar();
     if (r.json.codigo === "2fa_necessario") setPrecisaCodigo(true);
-    setMsg(r.json.error || "Não foi possível entrar.");
+    avisar(r.json.error || "Não foi possível entrar.", true);
   };
   const recuperar = async (e) => {
     e.preventDefault();
     const r = await chamar("/api/auth/recuperar", "POST", { email: form.email });
-    setMsg(r.json.message || r.json.error);
+    avisar(r.json.message || r.json.error, !r.ok); // o aviso de "link enviado" é sucesso, não erro
   };
   const redefinir = async (e) => {
     e.preventDefault();
     const r = await chamar("/api/auth/redefinir", "POST", { token, senha: form.senha });
-    setMsg(r.json.message || r.json.error);
+    avisar(r.json.message || r.json.error, !r.ok);
     if (r.ok) {
       window.history.replaceState({}, "", "/");
       setModoTela("entrar");
@@ -139,14 +145,14 @@ export function Login() {
               {campo("Senha", "senha", "password")}
               {precisaCodigo && campo("Código do autenticador", "codigo")}
               <button className="btn primary grande" type="submit">Entrar</button>
-              <button className="btn ghost" type="button" onClick={() => { setModoTela("recuperar"); setMsg(""); }}>Esqueci a senha</button>
+              <button className="btn ghost" type="button" onClick={() => { setModoTela("recuperar"); avisar(""); }}>Esqueci a senha</button>
             </form>
           )}
           {modoTela === "recuperar" && (
             <form className="stack" onSubmit={recuperar} aria-label="Recuperar senha">
               {campo("E-mail da conta", "email", "email")}
               <button className="btn primary grande" type="submit">Enviar link</button>
-              <button className="btn ghost" type="button" onClick={() => { setModoTela("entrar"); setMsg(""); }}>Voltar</button>
+              <button className="btn ghost" type="button" onClick={() => { setModoTela("entrar"); avisar(""); }}>Voltar</button>
             </form>
           )}
           {modoTela === "redefinir" && (
@@ -155,7 +161,15 @@ export function Login() {
               <button className="btn primary grande" type="submit">Salvar nova senha</button>
             </form>
           )}
-          {msg && <p className="status" role="alert">{msg}</p>}
+          {modoTela === "linkInvalido" && (
+            <div className="stack" role="alert">
+              <p className="status error">Este link de redefinição é inválido ou expirou.</p>
+              <button className="btn primary grande" type="button" onClick={() => { window.history.replaceState({}, "", "/app"); setModoTela("recuperar"); avisar(""); }}>
+                Pedir um novo link
+              </button>
+            </div>
+          )}
+          {msg && <p className={`status${msgErro ? " error" : ""}`} role={msgErro ? "alert" : "status"}>{msg}</p>}
         </div>
       </div>
     </main>

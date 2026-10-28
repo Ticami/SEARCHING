@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina, Secao, Tabela } from "../ui/Pagina.jsx";
+import { ErroDeCarga } from "../ui/Estado.jsx";
 
 export default function Links() {
   const { pode } = useAuth();
@@ -11,41 +12,59 @@ export default function Links() {
   const [novoLink, setNovoLink] = useState("");
   const [novaLoja, setNovaLoja] = useState("");
   const [mensagem, setMensagem] = useState("");
+  const [mensagemErro, setMensagemErro] = useState(false);
+  const [carregando, setCarregando] = useState(true);
+  const [erroCarga, setErroCarga] = useState("");
 
   const carregar = async () => {
+    setCarregando(true);
+    setErroCarga("");
     try {
       const res = await fetch("/api/links");
-      const data = await res.json();
-      if (Array.isArray(data)) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(data)) {
         setLinks(data);
       } else {
-        console.error("Resposta inesperada:", data);
         setLinks([]);
+        setErroCarga((data && data.error) || "Não consegui carregar os links.");
       }
     } catch (err) {
       console.error("Falha ao conectar ao backend:", err);
       setLinks([]);
+      setErroCarga("Não consegui falar com o servidor.");
+    } finally {
+      setCarregando(false);
     }
   };
 
   const adicionar = async () => {
+    setMensagemErro(false);
     if (!novoNome || !novoLink) {
+      setMensagemErro(true);
       setMensagem("Preencha todos os campos");
       return;
     }
     try {
-      await fetch("/api/links", {
+      const res = await fetch("/api/links", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ nome: novoNome, link: novoLink, loja: novaLoja }),
       });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // o servidor recusou (duplicado, sem permissão...): mostra o motivo e mantém o que foi digitado
+        setMensagemErro(true);
+        setMensagem(j.error || "Não foi possível adicionar o link.");
+        return;
+      }
       setMensagem("Link adicionado!");
       setNovoNome("");
       setNovoLink("");
       setNovaLoja("");
       carregar();
     } catch (e) {
-      setMensagem("Falha ao adicionar.");
+      setMensagemErro(true);
+      setMensagem("Falha ao adicionar: não consegui falar com o servidor.");
     }
   };
 
@@ -73,6 +92,8 @@ export default function Links() {
       <CabecalhoPagina titulo="Links" apoio={`${links.length} produto(s) monitorado(s)`}>
         <Link className="btn" to="/app/links/historico">Histórico de trocas de link</Link>
       </CabecalhoPagina>
+
+      {erroCarga && <ErroDeCarga mensagem={erroCarga} onTentar={carregar} />}
 
       <section className="stack" aria-label="Adicionar produto">
         <div className="form-inline">
@@ -103,7 +124,7 @@ export default function Links() {
             Adicionar
           </button>
         </div>
-        {mensagem && <p className="status" role="status">{mensagem}</p>}
+        {mensagem && <p className={`status${mensagemErro ? " error" : ""}`} role={mensagemErro ? "alert" : "status"}>{mensagem}</p>}
       </section>
 
       {lojas.map((nomeGrupo) => (
@@ -124,7 +145,7 @@ export default function Links() {
               {grupos[nomeGrupo].length === 0 && (
                 <tr>
                   <td colSpan={4} className="muted">
-                    Sem links cadastrados
+                    {carregando ? "Carregando…" : erroCarga ? "Não foi possível carregar." : "Sem links cadastrados"}
                   </td>
                 </tr>
               )}

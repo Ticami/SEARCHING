@@ -5,6 +5,7 @@ import { useAuth } from "../auth.jsx";
 import Selo from "../ui/Selo.jsx";
 import { CabecalhoPagina, Metrica, Secao, Tabela } from "../ui/Pagina.jsx";
 import { ESTILO_EIXO, ESTILO_GRADE, ESTILO_TOOLTIP } from "../ui/grafico.js";
+import { ErroDeCarga } from "../ui/Estado.jsx";
 
 const STATUS = [
   ["OK", "Preço lido e conferido.", "Nada a fazer."],
@@ -69,16 +70,26 @@ export default function Home() {
   const [abrirModelos, setAbrirModelos] = useState(false);
   const [rodando, setRodando] = useState(false);
   const [msg, setMsg] = useState("");
+  const [erroResumo, setErroResumo] = useState("");
+  const [erroGrafico, setErroGrafico] = useState("");
 
   const carregarSaude = useCallback(() => {
+    setErroResumo("");
     fetch("/api/saude")
-      .then((r) => r.json())
-      .then(setSaude)
-      .catch(() => setSaude(null));
+      .then(async (r) => {
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Não consegui carregar o resumo.");
+        setSaude(j);
+      })
+      .catch((e) => {
+        setSaude(null);
+        setErroResumo(e.message || "Não consegui falar com o servidor.");
+      });
   }, []);
 
-  useEffect(() => {
+  const carregarDados = useCallback(() => {
     carregarSaude();
+    setErroGrafico("");
     fetch("/api/links")
       .then((r) => r.json())
       .then((j) => {
@@ -88,10 +99,20 @@ export default function Home() {
       })
       .catch(() => setLinks([]));
     fetch("/api/historico")
-      .then((r) => r.json())
-      .then((j) => setHistorico(Array.isArray(j) ? j : []))
-      .catch(() => setHistorico([]));
+      .then(async (r) => {
+        const j = await r.json().catch(() => null);
+        if (!r.ok || !Array.isArray(j)) throw new Error("Não consegui carregar o histórico das coletas.");
+        setHistorico(j);
+      })
+      .catch((e) => {
+        setHistorico([]);
+        setErroGrafico(e.message || "Não consegui falar com o servidor.");
+      });
   }, [carregarSaude]);
+
+  useEffect(() => {
+    carregarDados();
+  }, [carregarDados]);
 
   const lojas = Array.from(new Set(links.map((l) => l.LOJA).filter(Boolean)));
   const modelos = Array.from(new Set(links.map((l) => simplificar(l["NOME COMERCIAL"] || "")).filter(Boolean)));
@@ -127,6 +148,8 @@ export default function Home() {
         <Link className="btn primary" to="/app/assisted">Coleta assistida</Link>
         <Link className="btn" to="/app/reports">Relatórios</Link>
       </CabecalhoPagina>
+
+      {erroResumo && <ErroDeCarga mensagem={erroResumo} onTentar={carregarDados} />}
 
       <section className="metricas" aria-label="Resumo">
         <Metrica
@@ -178,7 +201,9 @@ export default function Home() {
       </Secao>
 
       <Secao titulo="Coletas por dia">
-        {porDia.length === 0 ? (
+        {erroGrafico ? (
+          <ErroDeCarga mensagem={erroGrafico} onTentar={carregarDados} />
+        ) : porDia.length === 0 ? (
           <p className="note">Ainda não há coletas para mostrar.</p>
         ) : (
           <>
