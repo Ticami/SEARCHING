@@ -3,6 +3,7 @@ import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina } from "../ui/Pagina.jsx";
 import Selo from "../ui/Selo.jsx";
 import { ErroDeCarga } from "../ui/Estado.jsx";
+import { useFocoPreso } from "../ui/useFocoPreso.js";
 
 const fmtDia = (iso) => {
   const [y, m, d] = String(iso).split("-");
@@ -25,6 +26,7 @@ export default function Prints() {
   const [erroDatas, setErroDatas] = useState("");
   const [erroGaleria, setErroGaleria] = useState("");
   const fecharRef = useRef(null);
+  const modalRef = useRef(null);
 
   const carregarListas = () => {
     setCarregandoDatas(true);
@@ -82,19 +84,14 @@ export default function Prints() {
   };
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === "Escape") setModalImg("");
-    };
-    if (modalImg) {
-      window.addEventListener("keydown", onKey);
-      document.body.style.overflow = "hidden";
-      if (fecharRef.current) fecharRef.current.focus();
-    }
+    if (modalImg) document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "auto";
     };
   }, [modalImg]);
+
+  // Tab fica dentro do modal e o foco volta para a miniatura que o abriu
+  useFocoPreso(modalImg, modalRef, () => setModalImg(""));
 
   const trocarModo = (m) => {
     setModo(m);
@@ -167,7 +164,7 @@ export default function Prints() {
                   onClick={() => setModalImg(it.print_url)}
                   aria-label={`Ampliar o print de ${it.produto}, ${fmtHora(it.coletado_em)}`}
                 >
-                  <img src={it.print_url} alt={`Print da página de ${it.produto}`} loading="lazy" />
+                  <img src={it.print_url} alt={`Print da página de ${it.produto}`} width="240" height="200" loading="lazy" />
                 </button>
                 <figcaption className="thumb-actions">
                   <div>{it.pix ? <strong className="num">PIX {it.pix}</strong> : <span className="muted">Sem preço</span>}</div>
@@ -188,7 +185,7 @@ export default function Prints() {
 
       {modalImg && (
         <div className="modal" onClick={() => setModalImg("")}>
-          <div className="modal-content" role="dialog" aria-modal="true" aria-label="Print ampliado" onClick={(e) => e.stopPropagation()}>
+          <div ref={modalRef} className="modal-content" role="dialog" aria-modal="true" aria-label="Print ampliado" onClick={(e) => e.stopPropagation()}>
             <button ref={fecharRef} className="icon-btn close" aria-label="Fechar" onClick={() => setModalImg("")}>
               <Icone nome="fechar" tamanho={22} />
             </button>

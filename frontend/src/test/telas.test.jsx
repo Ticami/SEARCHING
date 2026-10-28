@@ -77,8 +77,9 @@ describe("Alertas: destinatários, resumo semanal e assinaturas", () => {
     await u.type(campo, "a@x.com, b@x.com");
     await u.click(screen.getByRole("button", { name: "Salvar destinatários" }));
     expect(await screen.findByText("Destinatários salvos.")).toBeInTheDocument();
-    expect(ultima("PUT", "/api/alertas/destinatarios").corpo).toEqual({ destinatarios: "a@x.com, b@x.com" });
-    expect(campo).toHaveValue("a@x.com, b@x.com");
+    // type="email" multiple: o navegador tira os espaços depois das vírgulas
+    expect(ultima("PUT", "/api/alertas/destinatarios").corpo).toEqual({ destinatarios: "a@x.com,b@x.com" });
+    expect(campo).toHaveValue("a@x.com,b@x.com");
   });
 
   it("leitor e coletor veem a lista, mas não a editam", async () => {

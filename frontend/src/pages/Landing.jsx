@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { BotaoTema } from "../tema.jsx";
 import Icone from "../ui/Icone.jsx";
@@ -18,9 +18,38 @@ function Moldura({ arquivo, legenda, alt, prioridade = false }) {
   return (
     <figure className="lp-moldura">
       <div className="lp-moldura-tela">
-        <img src={`/capturas/${arquivo}`} alt={alt} loading={prioridade ? "eager" : "lazy"} decoding="async" />
+        <img src={`/capturas/${arquivo}`} alt={alt} width="1264" height="790" loading={prioridade ? "eager" : "lazy"} decoding="async" />
       </div>
       {legenda && <figcaption>{legenda}</figcaption>}
+    </figure>
+  );
+}
+
+/** A demonstração animada só toca quando a pessoa pede, e dá para pausar (nada de GIF em loop sem controle). */
+function DemoAnimada() {
+  const [tocando, setTocando] = useState(false);
+  return (
+    <figure className="lp-moldura lp-moldura-larga">
+      <div className="lp-moldura-tela">
+        <img
+          src={tocando ? "/capturas/demonstracao.gif" : "/capturas/demonstracao-parada.png"}
+          alt={
+            tocando
+              ? "Gravação do aplicativo: relatório, curva de preço, galeria de prints e coleta assistida, em sequência."
+              : "Primeiro quadro da demonstração: a tela Início do aplicativo, com a taxa de sucesso e o gráfico de coletas por dia. Dados fictícios."
+          }
+          width={tocando ? "880" : "1264"}
+          height={tocando ? "560" : "790"}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <figcaption className="row">
+        <button type="button" className="btn" aria-pressed={tocando} onClick={() => setTocando((v) => !v)}>
+          {tocando ? "Pausar demonstração" : "Reproduzir demonstração"}
+        </button>
+        <span>O aplicativo em uso, do relatório ao print que prova o preço</span>
+      </figcaption>
     </figure>
   );
 }
@@ -75,12 +104,7 @@ export default function Landing() {
             <h2 id="t-demo">Demonstração</h2>
             <p>Dados fictícios, gerados pelo próprio projeto. Nada aqui é de uma loja de verdade.</p>
           </header>
-          <figure className="lp-moldura lp-moldura-larga">
-            <div className="lp-moldura-tela">
-              <img src="/capturas/demonstracao.gif" alt="Gravação do aplicativo: relatório, curva de preço, galeria de prints e coleta assistida, em sequência." loading="lazy" decoding="async" />
-            </div>
-            <figcaption>O aplicativo em uso, do relatório ao print que prova o preço</figcaption>
-          </figure>
+          <DemoAnimada />
           <div className="lp-capturas">
             {CAPTURAS.map(([arquivo, legenda, alt]) => (
               <Moldura key={arquivo} arquivo={`${arquivo}.png`} legenda={legenda} alt={alt} />

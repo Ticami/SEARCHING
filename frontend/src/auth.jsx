@@ -1,7 +1,8 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { BotaoTema } from "./tema.jsx";
 import Selo from "./ui/Selo.jsx";
 import { CabecalhoPagina } from "./ui/Pagina.jsx";
+import ValorCopiavel from "./ui/Copiar.jsx";
 
 // ---------- fetch com CSRF ----------
 // No modo hospedado toda escrita leva o token CSRF da sessão. Os componentes continuam usando fetch("/api/...").
@@ -78,11 +79,17 @@ export function Login() {
   const [msg, setMsg] = useState("");
   const [msgErro, setMsgErro] = useState(false);
   const [modoTela, setModoTela] = useState("entrar"); // entrar | recuperar | redefinir | linkInvalido
+  const campos = useRef({});
   const token = new URLSearchParams(window.location.search).get("token");
 
   useEffect(() => {
     if (window.location.pathname === "/redefinir") setModoTela(token ? "redefinir" : "linkInvalido");
   }, [token]);
+
+  // o campo do código aparece só depois do primeiro envio: leva o foco para ele
+  useEffect(() => {
+    if (precisaCodigo && campos.current.codigo) campos.current.codigo.focus();
+  }, [precisaCodigo]);
 
   const avisar = (texto, erro) => {
     setMsg(texto || "");
@@ -95,6 +102,7 @@ export function Login() {
     if (r.ok) return recarregar();
     if (r.json.codigo === "2fa_necessario") setPrecisaCodigo(true);
     avisar(r.json.error || "Não foi possível entrar.", true);
+    if (r.json.codigo !== "2fa_necessario" && campos.current.senha) campos.current.senha.focus(); // erro de credencial: volta ao campo da senha
   };
   const recuperar = async (e) => {
     e.preventDefault();
@@ -116,12 +124,20 @@ export function Login() {
     <label className="stack">
       <span>{rotulo}</span>
       <input
+        ref={(el) => { campos.current[chave] = el; }}
         className="input"
+        name={chave}
         type={tipo}
         value={form[chave]}
         required
         autoComplete={chave === "senha" && modoTela === "redefinir" ? "new-password" : AUTOCOMPLETE[chave]}
         inputMode={chave === "codigo" ? "numeric" : undefined}
+        maxLength={chave === "codigo" ? 6 : undefined}
+        pattern={chave === "codigo" ? "[0-9]{6}" : undefined}
+        spellCheck={false}
+        autoCapitalize="none"
+        aria-invalid={msgErro && modoTela === "entrar" ? "true" : undefined}
+        aria-describedby={msg ? "aviso-login" : undefined}
         onChange={(e) => setForm({ ...form, [chave]: e.target.value })}
       />
     </label>
@@ -169,7 +185,7 @@ export function Login() {
               </button>
             </div>
           )}
-          {msg && <p className={`status${msgErro ? " error" : ""}`} role={msgErro ? "alert" : "status"}>{msg}</p>}
+          {msg && <p id="aviso-login" className={`status${msgErro ? " error" : ""}`} role={msgErro ? "alert" : "status"}>{msg}</p>}
         </div>
       </div>
     </main>
@@ -269,7 +285,7 @@ export function Conta() {
           <button className="btn secondary" onClick={() => criarToken("leitura")}>Criar token de leitura</button>
           {usuario.papel !== "leitor" && <button className="btn secondary" onClick={() => criarToken("extensao")}>Criar token da extensão (colar nas opções)</button>}
         </div>
-        {novoToken && <p className="status" role="status">{novoToken.aviso} <code>{novoToken.token}</code></p>}
+        {novoToken && <p className="status" role="status">{novoToken.aviso} <ValorCopiavel valor={novoToken.token} rotulo="o token" /></p>}
         {tokens.map((t) => (
           <div className="row" key={t.id} style={{ flexWrap: "wrap" }}>
             <span>{t.tipo} · {t.nome} · {t.prefixo}… {t.revogado ? "(revogado)" : ""}</span>
@@ -285,6 +301,7 @@ export function Usuarios() {
   const [lista, setLista] = useState([]);
   const [novo, setNovo] = useState({ email: "", nome: "", papel: "leitor" });
   const [msg, setMsg] = useState("");
+  const [segredo, setSegredo] = useState(null);
   const [produtos, setProdutos] = useState([]);
   const [atrib, setAtrib] = useState({});
   const [tokens, setTokens] = useState({});
@@ -310,11 +327,24 @@ export function Usuarios() {
   const criar = async (e) => {
     e.preventDefault();
     const r = await chamar("/api/usuarios", "POST", novo);
-    setMsg(r.ok ? `${r.json.aviso} Senha provisória de ${r.json.usuario.email}: ${r.json.senha_temporaria}` : r.json.error);
-    if (r.ok) { setNovo({ email: "", nome: "", papel: "leitor" }); carregar(); }
+    if (r.ok) {
+      setMsg(r.json.aviso);
+      setSegredo({ rotulo: `Senha provisória de ${r.json.usuario.email}`, valor: r.json.senha_temporaria });
+      setNovo({ email: "", nome: "", papel: "leitor" });
+      carregar();
+    } else {
+      setSegredo(null);
+      setMsg(r.json.error);
+    }
   };
   const alterar = async (id, corpo) => { const r = await chamar(`/api/usuarios/${id}`, "PATCH", corpo); if (!r.ok) setMsg(r.json.error); carregar(); };
-  const redefinir = async (id) => { const r = await chamar(`/api/usuarios/${id}/redefinir-senha`, "POST", {}); setMsg(r.ok ? `Senha provisória: ${r.json.senha_temporaria}` : r.json.error); };
+  const redefinir = async (id) => {
+    const r = await chamar(`/api/usuarios/${id}/redefinir-senha`, "POST", {});
+    setSegredo(r.ok ? { rotulo: "Senha provisória", valor: r.json.senha_temporaria } : null);
+    setMsg(r.ok ? r.json.aviso || "" : r.json.error);
+  };
+  // ações que mudam o acesso de alguém pedem confirmação, como nas outras telas
+  const confirmar = (texto) => window.confirm(texto);
   const verTokens = async (id) => { const r = await chamar(`/api/usuarios/${id}/tokens`, "GET"); if (r.ok) setTokens({ ...tokens, [id]: r.json }); };
   const revogar = async (uid, tid) => { await chamar(`/api/tokens/${tid}`, "DELETE"); verTokens(uid); };
   const encerrarSessaoDe = async (id) => { await chamar(`/api/sessoes/${id}`, "DELETE"); carregar(); };
@@ -346,18 +376,19 @@ export function Usuarios() {
           </select>
           <button className="btn primary" type="submit">Criar</button>
         </form>
-        {msg && <p className="status" role="status">{msg}</p>}
+        {msg && <p className="status" role={segredo ? "status" : "alert"}>{msg}</p>}
+        {segredo && <p className="status" role="status">{segredo.rotulo}: <ValorCopiavel valor={segredo.valor} rotulo={segredo.rotulo.toLowerCase()} /></p>}
       </div>
 
       {lista.map((u) => (
         <div className="secao" key={u.id}>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <strong>{u.nome || u.email}</strong> <span className="note">{u.email}</span>
-            <select className="input" aria-label={`Papel de ${u.nome || u.email}`} value={u.papel} onChange={(e) => alterar(u.id, { papel: e.target.value })}>
+            <select className="input" aria-label={`Papel de ${u.nome || u.email}`} value={u.papel} onChange={(e) => confirmar(`Mudar o papel de ${u.nome || u.email} para ${e.target.value}?`) && alterar(u.id, { papel: e.target.value })}>
               <option value="leitor">leitor</option><option value="coletor">coletor</option><option value="admin">admin</option>
             </select>
-            <button className="btn ghost" onClick={() => alterar(u.id, { ativo: !u.ativo })} aria-label={`${u.ativo ? "Desativar" : "Reativar"} ${u.nome || u.email}`}>{u.ativo ? "Desativar" : "Reativar"}</button>
-            <button className="btn ghost" onClick={() => redefinir(u.id)} aria-label={`Redefinir a senha de ${u.nome || u.email}`}>Redefinir senha</button>
+            <button className="btn ghost" onClick={() => (!u.ativo || confirmar(`Desativar ${u.nome || u.email}? A pessoa perde o acesso agora.`)) && alterar(u.id, { ativo: !u.ativo })} aria-label={`${u.ativo ? "Desativar" : "Reativar"} ${u.nome || u.email}`}>{u.ativo ? "Desativar" : "Reativar"}</button>
+            <button className="btn ghost" onClick={() => confirmar(`Gerar uma nova senha provisória para ${u.nome || u.email}? A senha atual deixa de valer.`) && redefinir(u.id)} aria-label={`Redefinir a senha de ${u.nome || u.email}`}>Redefinir senha</button>
             <button className="btn ghost" onClick={() => verTokens(u.id)} aria-label={`Ver os tokens de ${u.nome || u.email}`}>Tokens</button>
           </div>
           {(tokens[u.id] || []).map((t) => (

@@ -129,6 +129,7 @@ def main() -> None:
             reduzidos.append(q.quantize(colors=96, method=Image.Quantize.MEDIANCUT))
         reduzidos[0].save(DOCS / "demo.gif", save_all=True, append_images=reduzidos[1:], duration=2200, loop=0, optimize=True)
         shutil.copy(DOCS / "demo.gif", CAPTURAS / "demonstracao.gif")
+        quadros[SEQUENCIA_GIF[0]].crop((0, 0, 1264, 790)).save(CAPTURAS / "demonstracao-parada.png", optimize=True)  # quadro parado da landing
 
         for nome, *_ in TELAS:
             if nome not in SALVAR_PNG:

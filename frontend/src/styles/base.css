@@ -209,3 +209,6 @@ th.num { text-align: right; }
 .thumb-ampliar { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .thumb-ampliar img { cursor: zoom-in; }
 .thumb-ampliar:focus-visible { outline-offset: 2px; }
+
+.segredo { user-select: all; word-break: break-all; }
+.titulo-menor { font-family: var(--fonte-corpo); font-size: var(--t-md); font-weight: 600; letter-spacing: 0; }

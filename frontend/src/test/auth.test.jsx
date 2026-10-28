@@ -1,9 +1,11 @@
 import React from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, chamadas } from "./mock-api.js";
 import { AuthProvider, Conta, Login, Usuarios, useAuth } from "../auth.jsx";
+
+afterEach(() => vi.restoreAllMocks());
 
 const USUARIO = { id: 2, email: "coletor@x.com", nome: "Coletor", papel: "coletor", totp_ativo: false, ativo: true };
 
@@ -190,12 +192,15 @@ describe("Usuários (admin)", () => {
     await u.type(await screen.findByPlaceholderText("E-mail"), "novo@x.com");
     await u.selectOptions(screen.getAllByRole("combobox")[0], "coletor");
     await u.click(screen.getByRole("button", { name: "Criar" }));
-    expect(await screen.findByText(/Senha provisória de novo@x.com: Provisoria-123/)).toBeInTheDocument();
+    expect(await screen.findByText("Provisoria-123")).toBeInTheDocument();
+    expect(screen.getByText(/Senha provisória de novo@x.com/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Copiar senha provisória de novo@x.com" })).toBeInTheDocument();
     expect(ultima("POST", "/api/usuarios").corpo).toMatchObject({ email: "novo@x.com", papel: "coletor" });
   });
 
   it("muda o papel e desativa um usuário", async () => {
     api({ ...base(), "PATCH /api/usuarios/2": { id: 2 } });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
     const u = userEvent.setup();
     tela(<Usuarios />);
     const cartao = (await screen.findByText("Ana")).closest(".secao");

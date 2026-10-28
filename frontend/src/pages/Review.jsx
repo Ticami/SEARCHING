@@ -87,19 +87,19 @@ export default function Review() {
 
           <div className="grid-2">
             <div className="stack">
-              <h4>Link atual</h4>
+              <h3 className="titulo-menor">Link atual</h3>
               <a href={r.produto.url_atual} target="_blank" rel="noreferrer noopener" style={{ wordBreak: "break-all" }}>
                 {r.produto.url_atual}
               </a>
               {r.ultima_coleta?.print_url && (
                 <a href={r.ultima_coleta.print_url} target="_blank" rel="noreferrer noopener" aria-label="Abrir o print da falha em tamanho real">
-                  <img src={r.ultima_coleta.print_url} alt="Print da falha" className="print-revisao" />
+                  <img src={r.ultima_coleta.print_url} alt="Print da falha" className="print-revisao" width="1280" height="800" />
                 </a>
               )}
             </div>
 
             <div className="stack">
-              <h4>Candidatos sugeridos</h4>
+              <h3 className="titulo-menor">Candidatos sugeridos</h3>
               {r.candidatos.length === 0 && <span className="muted">Nenhum candidato seguro foi encontrado.</span>}
               {r.candidatos.map((c) => (
                 <div key={c.url} className="candidato stack">
@@ -117,7 +117,7 @@ export default function Review() {
                 </div>
               ))}
 
-              <h4>Colar link manualmente</h4>
+              <h3 className="titulo-menor">Colar link manualmente</h3>
               <div className="toolbar">
                 <input
                   style={{ flex: 1, minWidth: 220 }}

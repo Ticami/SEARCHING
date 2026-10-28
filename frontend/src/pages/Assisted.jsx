@@ -281,7 +281,7 @@ export default function Assisted() {
             </button>
           </div>
           {mostrarErros && (
-            <ul className="lista-erros">
+            <ul className="lista-erros" aria-live="off">
               {erros.map((i) => (
                 <li key={i.produto_id} className="row" style={{ justifyContent: "space-between", gap: 12 }}>
                   <span>
@@ -465,7 +465,7 @@ export default function Assisted() {
                     <div className="stack">
                       {resultado.print_url ? (
                         <a href={resultado.print_url} target="_blank" rel="noreferrer noopener" aria-label="Abrir o print em tamanho real">
-                          <img src={resultado.print_url} alt="Print da página" className="print-revisao" />
+                          <img src={resultado.print_url} alt="Print da página" className="print-revisao" width="1280" height="800" />
                         </a>
                       ) : (
                         <span className="muted">Sem print nesta coleta.</span>

@@ -96,23 +96,28 @@ export default function Links() {
       {erroCarga && <ErroDeCarga mensagem={erroCarga} onTentar={carregar} />}
 
       <section className="stack" aria-label="Adicionar produto">
-        <div className="form-inline">
+        <form className="form-inline" noValidate onSubmit={(e) => { e.preventDefault(); adicionar(); }}>
           <input
             type="text"
+            name="nome"
+            autoComplete="off"
             aria-label="Nome do produto"
             placeholder="Nome do produto"
             value={novoNome}
             onChange={(e) => setNovoNome(e.target.value)}
           />
           <input
-            type="text"
+            type="url"
+            name="link"
+            autoComplete="off"
+            spellCheck={false}
             aria-label="URL do produto"
             placeholder="URL do produto"
             style={{ flex: "1 1 18rem" }}
             value={novoLink}
             onChange={(e) => setNovoLink(e.target.value)}
           />
-          <select aria-label="Loja" value={novaLoja} onChange={(e) => setNovaLoja(e.target.value)}>
+          <select name="loja" aria-label="Loja" value={novaLoja} onChange={(e) => setNovaLoja(e.target.value)}>
             <option value="">Selecione a loja</option>
             {lojas.map((l) => (
               <option key={l} value={l}>
@@ -120,10 +125,10 @@ export default function Links() {
               </option>
             ))}
           </select>
-          <button className="btn primary" onClick={adicionar} disabled={!pode("admin")}>
+          <button className="btn primary" type="submit" disabled={!pode("admin")}>
             Adicionar
           </button>
-        </div>
+        </form>
         {mensagem && <p className={`status${mensagemErro ? " error" : ""}`} role={mensagemErro ? "alert" : "status"}>{mensagem}</p>}
       </section>
 

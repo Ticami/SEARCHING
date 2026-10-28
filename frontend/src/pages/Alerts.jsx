@@ -34,6 +34,8 @@ export default function Alerts() {
   const [msg, setMsg] = useState("");
   const [testando, setTestando] = useState(false);
   const [carregando, setCarregando] = useState(true);
+  const [erroConfig, setErroConfig] = useState("");
+  const [erroDest, setErroDest] = useState("");
   const [erroCarga, setErroCarga] = useState("");
 
   const carregar = async () => {
@@ -64,16 +66,26 @@ export default function Alerts() {
 
   const salvarConfig = async () => {
     setMsg("");
+    setErroConfig("");
     const { ok, json } = await chamar("/api/alertas/config", "PUT", cfg);
-    setMsg(ok ? json.message : json.error || "Falha ao salvar.");
-    if (ok) setCfg(json.config);
+    if (ok) {
+      setMsg(json.message);
+      setCfg(json.config);
+    } else {
+      setErroConfig(json.error || "Falha ao salvar."); // o erro aparece junto dos campos, não lá no topo
+    }
   };
 
   const salvarDestinatarios = async () => {
     setMsg("");
+    setErroDest("");
     const { ok, json } = await chamar("/api/alertas/destinatarios", "PUT", { destinatarios: listaEmails });
-    setMsg(ok ? json.message : json.error || "Falha ao salvar.");
-    if (ok) setListaEmails(json.configurados.join(", "));
+    if (ok) {
+      setMsg(json.message);
+      setListaEmails(json.configurados.join(", "));
+    } else {
+      setErroDest(json.error || "Falha ao salvar.");
+    }
   };
 
   const alternarAssinatura = async (produtoId) => {
@@ -133,24 +145,31 @@ export default function Alerts() {
             </p>
           </>
         )}
-        <label className="stack">
-          <span>Destinatários dos alertas (separe por vírgula). Em branco, valem os do arquivo <code>.env</code>.</span>
-          <input
-            value={listaEmails}
-            placeholder={smtp?.destinatarios ? smtp.destinatarios.join(", ") : "gestor@empresa.com, outra@empresa.com"}
-            type="text"
-            inputMode="email"
-            autoComplete="off"
-            onChange={(e) => setListaEmails(e.target.value)}
-            disabled={!pode("admin")}
-          />
-        </label>
-        <div className="toolbar">
-          <button className="btn" onClick={salvarDestinatarios} disabled={!pode("admin")}>
-            Salvar destinatários
-          </button>
-          <span className="note">A senha do e-mail nunca fica no banco: continua só no <code>.env</code>.</span>
-        </div>
+        <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); salvarDestinatarios(); }}>
+          <label className="stack">
+            <span>Destinatários dos alertas (separe por vírgula). Em branco, valem os do arquivo <code>.env</code>.</span>
+            <input
+              name="destinatarios"
+              type="email"
+              multiple
+              value={listaEmails}
+              placeholder={smtp?.destinatarios ? smtp.destinatarios.join(", ") : "gestor@empresa.com, outra@empresa.com"}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={erroDest ? "true" : undefined}
+              aria-describedby={erroDest ? "erro-destinatarios" : undefined}
+              onChange={(e) => setListaEmails(e.target.value)}
+              disabled={!pode("admin")}
+            />
+          </label>
+          {erroDest && <p id="erro-destinatarios" className="status error" role="alert">{erroDest}</p>}
+          <div className="toolbar">
+            <button className="btn" type="submit" disabled={!pode("admin")}>
+              Salvar destinatários
+            </button>
+            <span className="note">A senha do e-mail nunca fica no banco: continua só no <code>.env</code>.</span>
+          </div>
+        </form>
       </Secao>
 
       <Secao
@@ -166,14 +185,15 @@ export default function Alerts() {
           </label>
         }
       >
+        <form noValidate onSubmit={(e) => { e.preventDefault(); salvarConfig(); }} className="stack" aria-describedby={erroConfig ? "erro-config" : undefined}>
         <div className="grid-2">
           <label className="stack">
             <span>Queda mínima para avisar (%)</span>
-            <input value={cfg.alerta_pct_queda ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_pct_queda: e.target.value })} />
+            <input name="alerta_pct_queda" inputMode="decimal" autoComplete="off" aria-invalid={erroConfig ? "true" : undefined} aria-describedby={erroConfig ? "erro-config" : undefined} value={cfg.alerta_pct_queda ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_pct_queda: e.target.value })} />
           </label>
           <label className="stack">
             <span>Queda adicional para novo aviso do mesmo produto (%)</span>
-            <input value={cfg.alerta_degrau_pct ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_degrau_pct: e.target.value })} />
+            <input name="alerta_degrau_pct" inputMode="decimal" autoComplete="off" aria-invalid={erroConfig ? "true" : undefined} aria-describedby={erroConfig ? "erro-config" : undefined} value={cfg.alerta_degrau_pct ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_degrau_pct: e.target.value })} />
           </label>
           <label className="stack">
             <span>Preço considerado</span>
@@ -200,7 +220,7 @@ export default function Alerts() {
           </label>
           <label className="stack">
             <span>N (dias) das comparações por menor preço / média</span>
-            <input value={cfg.alerta_dias_janela ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_dias_janela: e.target.value })} />
+            <input name="alerta_dias_janela" inputMode="numeric" autoComplete="off" aria-invalid={erroConfig ? "true" : undefined} aria-describedby={erroConfig ? "erro-config" : undefined} value={cfg.alerta_dias_janela ?? ""} onChange={(e) => setCfg({ ...cfg, alerta_dias_janela: e.target.value })} />
           </label>
           <div className="stack">
             <label className="row">
@@ -222,12 +242,14 @@ export default function Alerts() {
           </div>
         </div>
 
+        {erroConfig && <p id="erro-config" className="status error" role="alert">{erroConfig}</p>}
         <div className="toolbar">
-          <button className="btn primary" onClick={salvarConfig} disabled={!pode("admin")}>
+          <button className="btn primary" type="submit" disabled={!pode("admin")}>
             Salvar padrão
           </button>
           <span className="note">Só coletas válidas geram alerta, e o mesmo preço não é avisado duas vezes.</span>
         </div>
+        </form>
       </Secao>
 
       <Secao titulo="Exceções por produto" acoes={<span className="muted">Em branco, vale o padrão.</span>}>
@@ -250,6 +272,8 @@ export default function Alerts() {
                   <input
                     style={{ width: 80 }}
                     aria-label={`Queda mínima de ${r.nome}`}
+                    inputMode="decimal"
+                    autoComplete="off"
                     value={r.alerta_pct ?? ""}
                     onChange={(e) => editarRegra(r.produto_id, "alerta_pct", e.target.value)}
                   />
@@ -272,6 +296,8 @@ export default function Alerts() {
                   <input
                     style={{ width: 110 }}
                     aria-label={`Preço-alvo de ${r.nome}`}
+                    inputMode="decimal"
+                    autoComplete="off"
                     placeholder="opcional"
                     value={r.alerta_preco_alvo ?? ""}
                     onChange={(e) => editarRegra(r.produto_id, "alerta_preco_alvo", e.target.value)}
@@ -307,7 +333,7 @@ export default function Alerts() {
       </Secao>
 
       <Secao titulo="Alertas enviados">
-        <Tabela legenda="Alertas enviados">
+        <Tabela legenda="Registro de alertas enviados, do mais recente ao mais antigo">
           <thead>
             <tr>
               <th>Data</th>

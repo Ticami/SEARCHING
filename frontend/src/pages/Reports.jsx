@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from "react";
 import Icone from "../ui/Icone.jsx";
 import { CabecalhoPagina } from "../ui/Pagina.jsx";
 import { ErroDeCarga } from "../ui/Estado.jsx";
+import { useFocoPreso } from "../ui/useFocoPreso.js";
 
 export default function Reports() {
   const [dados, setDados] = useState([]);
@@ -155,6 +156,9 @@ export default function Reports() {
       document.removeEventListener("keydown", onKey);
     };
   }, [filterOpen]);
+
+  // o filtro aberto é um diálogo: Tab fica dentro dele e o foco volta ao botão do filtro ao fechar
+  useFocoPreso(filterOpen, filterRef, () => setFilterOpen(null));
 
   const simplifyModelo = (s) => {
     if (!s) return s;
