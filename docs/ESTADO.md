@@ -3,7 +3,7 @@
 Arquivo de continuidade: qualquer sessão nova deve ler isto primeiro e **atualizá-lo ao terminar cada tarefa** (mover o item
 para "Feito" com o hash do commit, ajustar "Em andamento" e "Próximos passos" e incluir o arquivo no mesmo commit da tarefa).
 
-Última atualização: extensão 2.1.1 (aba dedicada persistida) e menu lateral retrátil prontos; push ainda não feito (backend 323 testes, interface 40).
+Última atualização: 2026-11-30, README reescrito como portfólio e tudo publicado no GitHub a pedido do usuário (backend 323 testes, interface 99). Corrigido o CI (CLI do resumo semanal sem SMTP) e a fixture da página real reduzida aos trechos lidos pelo adaptador (a versão antiga, completa, continua no histórico). A miniatura da galeria de Prints aparece cortada à esquerda (ver `docs`/captura): corrigir antes de usar essa captura no README.
 
 ## Resumo do projeto
 

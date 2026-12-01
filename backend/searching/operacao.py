@@ -21,6 +21,7 @@ from pathlib import Path
 
 from sqlalchemy import create_engine, func, insert, select, text
 
+from .alerts.email import ConfigEmailIncompleta
 from .db.models import Base, Configuracao
 from .db.session import BACKEND_DIR, PRINTS_DIR, caminho_db, criar_engine, iniciar_banco, url_banco_externo
 
@@ -194,7 +195,7 @@ def main(argv: list[str] | None = None, saida=print) -> int:
                 saida(f"{tabela}: {n} linha(s)")
             saida("Migração concluída. Aponte SEARCHING_DATABASE_URL para o novo banco.")
         return 0
-    except (ErroOperacao, zipfile.BadZipFile, OSError) as e:
+    except (ErroOperacao, ConfigEmailIncompleta, zipfile.BadZipFile, OSError) as e:
         saida(f"Erro: {e}")
         return 1
 

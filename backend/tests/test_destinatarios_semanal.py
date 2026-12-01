@@ -1,5 +1,6 @@
 """Destinatários editáveis pela interface, assinaturas por usuário e resumo semanal em Excel."""
 import io
+import os
 from datetime import datetime, timedelta
 
 import pytest
@@ -240,5 +241,11 @@ def test_cli_resumo_semanal_so_roda_se_estiver_ligado(tmp_path, monkeypatch):
         s.merge(Configuracao(chave="resumo_semanal_email", valor="1"))
         s.commit()
         assert s.scalar(select(Configuracao.valor).where(Configuracao.chave == "resumo_semanal_email")) == "1"
-    assert operacao.main(["resumo-semanal", "--simular"], saida=saidas.append) in (0, 1)  # sem SMTP no .env: não explode
-    assert "Resumo semanal" in saidas[-1] or "Erro" in saidas[-1] or "SMTP" in saidas[-1]
+    # sem SMTP (como no CI): explica o que falta em vez de estourar
+    from searching.alerts import email
+
+    monkeypatch.setattr(email, "ARQUIVOS_ENV", ())
+    for chave in [k for k in os.environ if k.startswith(("SMTP_", "ALERTA_"))]:
+        monkeypatch.delenv(chave)
+    assert operacao.main(["resumo-semanal", "--simular"], saida=saidas.append) == 1
+    assert "SMTP_HOST" in saidas[-1]
