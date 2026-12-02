@@ -169,7 +169,7 @@ Gera 14 dias de histórico fictício (quedas, bloqueios, links corrigidos e em r
 ### Uso normal (Windows)
 
 ```bash
-iniciar_searching.bat
+scriptsiniciar.bat
 ```
 
 Cria o ambiente, instala as dependências e abre http://localhost:5173. A raiz (`/`) apresenta o projeto e o aplicativo fica em `/app`. Cadastre os produtos em **Links**.

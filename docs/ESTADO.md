@@ -14,7 +14,7 @@ relatórios. Dados 100% locais.
 - **Stack:** Python 3.12 (Flask, Selenium, SQLAlchemy/SQLite, BeautifulSoup, openpyxl) e React + Vite (recharts). Extensão do Chrome (Manifest V3).
 - **Pastas:** `backend/searching/` (adapters, core, links, alerts, db, relatorios, assistida, seguranca), `backend/server.py` (API),
   `frontend/`, `extensao/`, `scripts/`, `docs/`, `backend/tests/`.
-- **Rodar:** `iniciar_searching.bat` (backend 127.0.0.1:5000 + frontend http://localhost:5173).
+- **Rodar:** `scriptsiniciar.bat` (backend 127.0.0.1:5000 + frontend http://localhost:5173).
   **Demonstração com dados fictícios:** `scripts\iniciar_demo.bat`. **Testes:** `cd backend && pytest` (e `ruff check --select F`).
   **Teste ponta a ponta da extensão:** `scripts/e2e_assistida.py` (baixa o Chrome for Testing, ~460 MB; abre janelas na tela).
 - **Telas:** Início (explica o site), Relatórios, Curvas, Prints, Links, Coleta assistida, Alertas, Revisão.
@@ -118,4 +118,4 @@ extensão, retenção de prints), validações (Docker, PostgreSQL real, página
 - **Enviar o LinkedIn e o portfólio** (a fazer depois): preencher `LINKEDIN` e `PORTFOLIO` em `frontend/src/landing/conteudo.js`. Vazios, os links não aparecem no rodapé da landing (nada de endereço inventado).
 
 - Extensão do Chrome: **já carregada pelo usuário** (pasta `extensao`). Falta testar a coleta assistida na Magalu real e relatar o que aparecer (cartão 1x vazio, preço não encontrado etc.).
-- Reiniciar o programa (`iniciar_searching.bat`) para usar a versão nova (a tela e o servidor antigos não têm a coleta assistida).
+- Reiniciar o programa (`scriptsiniciar.bat`) para usar a versão nova (a tela e o servidor antigos não têm a coleta assistida).
