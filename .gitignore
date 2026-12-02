@@ -37,3 +37,6 @@ backend/fix_historico.py
 Thumbs.db
 .vscode/
 .idea/
+
+# Script local de inicialização
+iniciar_searching.bat
