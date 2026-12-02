@@ -136,6 +136,24 @@ Detalhes em [`docs/DESENHO_MULTIUSUARIO.md`](docs/DESENHO_MULTIUSUARIO.md).
 - **Extensão:** token por usuário (só o hash é guardado) e revogável, servidor fixado em HTTPS, lista opcional de ids e versão mínima.
 - **Privacidade:** prints exigem login, podem ser recortados no topo e têm retenção configurável. Credenciais ficam só no `.env`.
 
+### Verificação com o Last Filter
+
+Antes de publicar, o repositório foi verificado com o [Last Filter](https://github.com/Ticami/last-filter), uma CLI própria que audita segredos, segurança do código, cadeia de suprimentos (CI e dependências) e o README:
+
+```bash
+pip install git+https://github.com/Ticami/last-filter.git
+last-filter check . --history
+```
+
+Resultado da execução de 02/12/2026: **nenhum segredo** no código nem em todo o histórico do git, e **nenhum achado de severidade alta ou média**. Foram 14 avisos de severidade baixa; 2 já foram corrigidos (permissões do workflow e licença no README) e 12 seguem pendentes:
+
+- **Limite de tentativas no login e no 2FA (4):** hoje valem o limitador geral por usuário/IP (120 escritas por minuto) e o bloqueio de conta após falhas; um limite específico por rota de login ainda não existe.
+- **GitHub Actions (4 sem versão fixada por commit):** fixar cada ação por SHA continua pendente. A permissão mínima (`contents: read`) já foi adicionada ao workflow.
+- **Dependências (3 arquivos sem versões exatas, 1 aviso de ausência de Dependabot):** as dependências usam faixas de versão; fixar e automatizar as atualizações continua pendente.
+- **Já corrigidos (2):** permissões do workflow e a seção "Licença" no fim do README.
+
+A seção "Limites e o que revisar manualmente" foi gerada pela própria CLI a partir do que o projeto realmente tem (rotas por id, 2FA, tokens, banco de dados...).
+
 ## Como rodar
 
 Requisitos: **Python 3.11+**, **Node.js 18+** e **Google Chrome**.
@@ -224,6 +242,28 @@ Ponta a ponta: `python scripts/e2e_assistida.py` (e `--hospedado`). Abre janelas
 ## Uso responsável
 
 Projeto pessoal e demonstrativo, com ritmo baixo de requisições. Respeite os termos de uso e o `robots.txt` de cada loja, e não tente contornar captchas ou bloqueios.
+
+<!-- last-filter:manual-review:start -->
+## Limites e o que revisar manualmente
+
+As verificações automáticas (`security_scan`, `supply_chain`, `audit`) são heurísticas: acham erros comuns, mas não provam que o app é seguro. Antes de expor este projeto, teste na mão:
+
+- **Acesso a objetos.** Entre com duas contas diferentes e peça `PUT /api/alertas/regras/<int:produto_id>`, `PUT /api/usuarios/<int:usuario_id>/assinaturas`, `DELETE /api/minhas-sessoes/<int:sessao_id>` usando o id da *outra* conta. A resposta deve ser 403/404.
+- **Requisições feitas pelo servidor.** Em todo campo que faz o servidor buscar uma URL, tente `http://127.0.0.1:PORTA/`, `http://localhost/` e `http://169.254.169.254/`. Devem ser recusadas.
+- **Números e corridas.** Envie `0`, valores negativos e enormes em campos numéricos (quantidade, valor, desconto, limites), e dispare a mesma requisição duas vezes ao mesmo tempo em tudo o que gasta ou conta algo (saldo, estoque, cupons, cotas), por exemplo com `curl` em dois terminais.
+- **Força bruta.** Tente 20 senhas ou códigos errados seguidos: você deve ser freado ou bloqueado.
+- **Injeção.** Coloque `'`, `"` e `;` em todo campo de texto e parâmetro de URL; nada deve dar erro nem mudar o comportamento.
+- **Site no ar.** Depois de publicar, rode `last-filter probe https://seu-site --i-own-this` e confirme que `/.env`, `/.git`, `/docs` e consoles de debug não respondem.
+- **Dependências.** Rode `last-filter supply-chain . --osv` (envia nomes e versões dos pacotes ao OSV.dev) ou `pip-audit` / `npm audit` com frequência.
+
+Resultado automático: 0 alto(s), 0 médio(s), 12 baixo(s) quando esta seção foi gerada.
+
+Fora do alcance destas ferramentas: suas regras de negócio, configuração de serviços de terceiros (painel do banco, provedor de pagamento, permissões na nuvem) e tudo o que só aparece em execução com dados reais.
+<!-- last-filter:manual-review:end -->
+
+## Licença
+
+MIT. Veja o arquivo [LICENSE](LICENSE).
 
 ## Autor
 
